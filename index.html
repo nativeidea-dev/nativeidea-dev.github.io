@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo</title>
-  <meta name="description" content="A cross-platform native desktop IDE built in Go without Electron or WebView. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.">
+  <meta name="description" content="A cross-platform native desktop IDE built in Go without Electron, WebView, or JVM. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.">
   <link rel="canonical" href="https://nativeidea-dev.github.io/">
   <link rel="alternate" hreflang="en" href="https://nativeidea-dev.github.io/">
   <link rel="alternate" hreflang="zh-Hans" href="https://nativeidea-dev.github.io/zh/">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NativeIDEA">
   <meta property="og:title" content="NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo">
-  <meta property="og:description" content="A cross-platform native desktop IDE built in Go without Electron or WebView. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.">
+  <meta property="og:description" content="A cross-platform native desktop IDE built in Go without Electron, WebView, or JVM. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.">
   <meta property="og:url" content="https://nativeidea-dev.github.io/">
   <meta property="og:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo">
-  <meta name="twitter:description" content="Pure Go &amp; NSGo native desktop IDE without Electron or WebView. 383.7 ms cold start, 51.6 MiB macOS DMG, 60+ languages LSP/DAP, Git/VCS, and native C-ABI plugins.">
+  <meta name="twitter:description" content="Pure Go &amp; NSGo native desktop IDE without Electron, WebView, or JVM. 383.7 ms cold start, 51.6 MiB macOS DMG, 60+ languages LSP/DAP, Git/VCS, and native C-ABI plugins.">
   <meta name="twitter:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
   <link rel="stylesheet" href="styles.css">
   <script>(function(){var q=new URLSearchParams(location.search).get("theme"),s;try{s=localStorage.getItem("nativeidea-theme")}catch(_){}var t=(q==="dark"||q==="light")?q:(s==="dark"||s==="light")?s:(matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)})();</script>
@@ -36,7 +36,7 @@
     "url": "https://nativeidea-dev.github.io/",
     "downloadUrl": "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4",
     "screenshot": "https://nativeidea-dev.github.io/assets/nativeidea-islands-dark.png",
-    "description": "A cross-platform native desktop IDE built in Go without Electron or WebView. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.",
+    "description": "A cross-platform native desktop IDE built in Go without Electron, WebView, or JVM. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -55,6 +55,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#download">Download</a>
         <a href="#features">Features</a>
+        <a href="#compare">Compare</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#ecosystem">Ecosystem</a>
       </nav>
@@ -69,11 +70,12 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="hero-badge"><span class="dot"></span>v0.1.4 · Pure Go &amp; NSGo · Zero Electron &amp; Zero WebView</div>
+        <div class="hero-badge"><span class="dot"></span>v0.1.4 · Pure Go &amp; NSGo · Zero Electron, WebView &amp; JVM</div>
         <h1>Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo</h1>
         <p class="lead">Single native desktop binary with an in-process Go backend (<code>CGO_ENABLED=0</code>). Multi-language LSP/DAP, Git &amp; three-way merge, remote SSH, integrated terminal, and Ed25519-signed native plugins across macOS, Windows, and Linux.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#download">Download v0.1.4</a>
+          <a class="btn btn-secondary" href="#compare">Compare vs IntelliJ IDEA</a>
           <a class="btn btn-secondary" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">View on GitHub</a>
         </div>
         <div class="hero-metrics" aria-label="Measured v0.1.4 highlights">
@@ -217,6 +219,136 @@
             <div class="feature-icon mint">ABI</div>
             <h3>Ed25519-Signed Native Plugin Ecosystem</h3>
             <p>In-process compiled native plugins over NSGo's versioned <code>nativeext</code> v1 C-ABI with Ed25519 signature verification, trust tiers, lazy activation, read-only staging, automatic rollback, and official plugins including NativeVim and MybatisX.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Side-by-Side Comparison</div>
+          <h2>NativeIDEA vs IntelliJ IDEA</h2>
+          <p>Familiar IDEA keyboard ergonomics with a fundamentally different native Go runtime. Every figure below is either directly measured for NativeIDEA <code>v0.1.4</code> or cited from official JetBrains release metadata and documentation — with zero fabricated benchmarks.</p>
+        </div>
+
+        <p class="compare-scroll-hint" aria-hidden="true">Swipe horizontally to view full table →</p>
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="col-dim" scope="col">Dimension</th>
+                <th class="col-native" scope="col">
+                  <span class="col-head">
+                    <img src="assets/icon.svg" alt="" width="20" height="20">
+                    <span>NativeIDEA</span>
+                    <span class="col-badge">v0.1.4</span>
+                  </span>
+                </th>
+                <th class="col-idea" scope="col">
+                  <span class="col-head">
+                    <span>IntelliJ IDEA</span>
+                    <span class="col-badge muted">2026.3.2</span>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-dim">Architecture &amp; Runtime</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>Pure Go + NSGo native desktop UI</strong></span>
+                  <span class="cell-sub">In-process Go backend (<code>CGO_ENABLED=0</code>) — zero Electron, zero WebView, zero JVM.</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>JVM-based platform</strong></span>
+                  <span class="cell-sub">IntelliJ Platform running on JetBrains Runtime (JVM).</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">macOS <code>arm64</code> Installer Size</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>51.6 MiB</strong> (54.1 MB) <span class="compare-pill">~31× smaller</span></span>
+                  <span class="cell-sub">Published <code>v0.1.4</code> Apple Silicon <code>.dmg</code> installer.</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>1.56 GiB</strong> / 1,597.2 MiB (1.67 GB)</span>
+                  <span class="cell-sub">Official <code>idea-2026.3.2-aarch64.dmg</code> (Build <code>263.9005.84</code>, <code>1,674,757,522</code> bytes).</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">Cold Startup to Main Window</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>383.7 ms</strong> (Welcome) · <strong>390.9 ms</strong> (532k-LOC Go repo)</span>
+                  <span class="cell-sub">5-run median on Apple M3 Pro (18 GB) / macOS 27.3.</span>
+                </td>
+                <td>
+                  <span class="cell-main"><span class="unmeasured-tag">Not measured on this host</span></span>
+                  <span class="cell-sub">IntelliJ IDEA is not installed on the test host; no timings are estimated or fabricated.</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">Memory Footprint / Official RAM Requirements</td>
+                <td class="col-native">
+                  <span class="cell-main">Host <code>footprint</code>: <strong>76 MB</strong> (Welcome) / <strong>153 MB</strong> (532k-LOC Go repo)</span>
+                  <span class="cell-sub">Idle <code>ps RSS</code> after 8 s: <strong>190.1 MiB</strong> / <strong>139.5 MiB</strong> (IDE host process, excluding external <code>gopls</code>).</span>
+                </td>
+                <td>
+                  <span class="cell-main">Official requirement: <strong>8 GB total RAM; 3 GB available for IDE processes</strong></span>
+                  <span class="cell-sub">10 GB disk space documented. Runtime RSS: <span class="unmeasured-tag">Not measured on this host</span></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">Plugin Architecture</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong><code>nativeext</code> v1 C-ABI + Ed25519-signed native plugins</strong></span>
+                  <span class="cell-sub">Compiled in-process plugins with trust tiers, lazy activation, and automatic rollback (e.g., NativeVim, MybatisX).</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>Mature JVM plugin marketplace</strong></span>
+                  <span class="cell-sub">Thousands of established community and commercial plugins across languages and frameworks.</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">Licensing &amp; Distribution</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>Apache-2.0 open source</strong> <span class="compare-pill">Free</span></span>
+                  <span class="cell-sub">Open-source license across all 6 desktop targets.</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>Unified distribution</strong> (free core + paid Ultimate)</span>
+                  <span class="cell-sub">Free core functionality with optional Ultimate commercial subscription (30-day free trial).</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="compare-footnote">
+          <strong>Sources &amp; transparency:</strong> NativeIDEA <code>v0.1.4</code> startup and idle memory figures are real measurements on Apple M3 Pro / 18 GB / macOS 27.3 (see <a href="#benchmarks">Benchmarks</a> for full methodology). IntelliJ IDEA <code>2026.3.2</code> (Build <code>263.9005.84</code>, released 2026-12-17) macOS <code>arm64</code> installer size is sourced from the <a href="https://data.services.jetbrains.com/products/releases?code=IIU&amp;latest=true&amp;type=release" rel="noopener">JetBrains Releases API</a>; RAM, disk, and unified distribution details are sourced from the <a href="https://www.jetbrains.com/help/idea/installation-guide.html" rel="noopener">JetBrains Installation Guide</a>. Cold startup and runtime memory for IntelliJ IDEA were not measured on this host. IntelliJ IDEA is a trademark of JetBrains s.r.o.; NativeIDEA is an independent open-source project.
+        </div>
+
+        <div class="tradeoff-grid">
+          <article class="card tradeoff-card tradeoff-native">
+            <span class="tradeoff-kicker">Best Fit</span>
+            <h3>Choose NativeIDEA when…</h3>
+            <ul class="tradeoff-list">
+              <li><strong>Instant startup &amp; low footprint matter:</strong> sub-400 ms cold launches and a compact ~52 MiB macOS installer.</li>
+              <li><strong>Pure Go &amp; multi-language daily editing:</strong> built-in LSP/DAP, Tree-sitter, Git three-way merge, and integrated terminal across 60+ file types.</li>
+              <li><strong>Lightweight remote SSH development:</strong> embedded <code>nativeidea-server</code> without heavyweight remote JVM overhead.</li>
+              <li><strong>Low-overhead native plugins:</strong> compiled <code>nativeext</code> v1 C-ABI plugins verified with Ed25519 signatures under Apache-2.0.</li>
+            </ul>
+          </article>
+
+          <article class="card tradeoff-card tradeoff-idea">
+            <span class="tradeoff-kicker">Honest Boundaries</span>
+            <h3>Where IntelliJ IDEA leads today</h3>
+            <ul class="tradeoff-list">
+              <li><strong>Deep Java / Kotlin / Spring intelligence:</strong> decades of framework-aware refactoring, static inspections, and enterprise JVM tooling.</li>
+              <li><strong>Out-of-the-box Database tools:</strong> full built-in SQL/database workbench (NativeIDEA's Database tool window is currently planned as an official plugin).</li>
+              <li><strong>Massive JVM plugin ecosystem:</strong> thousands of mature marketplace plugins covering niche frameworks and workflows.</li>
+              <li><strong>Built-in AI Assistant:</strong> tightly integrated AI workflows out of the box (NativeIDEA's integrated Agents runtime is deferred).</li>
+            </ul>
           </article>
         </div>
       </div>
