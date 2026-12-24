@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo</title>
+  <meta name="description" content="A cross-platform native desktop IDE built in Go without Electron or WebView. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.">
+  <link rel="canonical" href="https://nativeidea-dev.github.io/">
+  <link rel="alternate" hreflang="en" href="https://nativeidea-dev.github.io/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://nativeidea-dev.github.io/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://nativeidea-dev.github.io/">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NativeIDEA">
+  <meta property="og:title" content="NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo">
+  <meta property="og:description" content="A cross-platform native desktop IDE built in Go without Electron or WebView. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.">
+  <meta property="og:url" content="https://nativeidea-dev.github.io/">
+  <meta property="og:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo">
+  <meta name="twitter:description" content="Pure Go &amp; NSGo native desktop IDE without Electron or WebView. 384 ms cold start, 51.6 MiB macOS DMG, 60+ languages LSP/DAP, Git/VCS, and native C-ABI plugins.">
+  <meta name="twitter:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>(function(){var q=new URLSearchParams(location.search).get("theme"),s;try{s=localStorage.getItem("nativeidea-theme")}catch(_){}var t=(q==="dark"||q==="light")?q:(s==="dark"||s==="light")?s:(matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)})();</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "NativeIDEA",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows, Linux",
+    "softwareVersion": "0.1.4",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://nativeidea-dev.github.io/",
+    "downloadUrl": "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4",
+    "screenshot": "https://nativeidea-dev.github.io/assets/nativeidea-islands-dark.png",
+    "description": "A cross-platform native desktop IDE built in Go without Electron or WebView. Multi-language LSP/DAP, Git/VCS, integrated terminal, and Ed25519-signed native plugins for macOS, Windows, and Linux.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="assets/icon.svg" alt="NativeIDEA logo" width="30" height="30">
+        <span>NativeIDEA</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#download">Download</a>
+        <a href="#features">Features</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#ecosystem">Ecosystem</a>
+      </nav>
+      <div class="header-actions">
+        <a class="chip-btn" href="zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+        <button id="theme-toggle" class="chip-btn" type="button" data-label-dark="Dark" data-label-light="Light">Light</button>
+        <a class="chip-btn" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge"><span class="dot"></span>v0.1.4 · Pure Go &amp; NSGo · Zero Electron &amp; Zero WebView</div>
+        <h1>Fast, Low-Memory Native Desktop IDE in Pure Go &amp; NSGo</h1>
+        <p class="lead">Single native desktop binary with an in-process Go backend (<code>CGO_ENABLED=0</code>). Multi-language LSP/DAP, Git &amp; three-way merge, remote SSH, integrated terminal, and Ed25519-signed native plugins across macOS, Windows, and Linux.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#download">Download v0.1.4</a>
+          <a class="btn btn-secondary" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">View on GitHub</a>
+        </div>
+        <div class="hero-metrics" aria-label="Measured v0.1.4 highlights">
+          <span class="metric-pill"><strong>383.7 ms</strong> Welcome cold start</span>
+          <span class="metric-pill"><strong>190.1 MiB</strong> Idle RSS (76 MB footprint)</span>
+          <span class="metric-pill"><strong>51.6 MiB</strong> macOS arm64 DMG</span>
+          <span class="metric-pill"><strong>6 targets</strong> macOS · Windows · Linux</span>
+        </div>
+
+        <div class="showcase-wrap">
+          <div class="theme-tabs" role="group" aria-label="Screenshot theme">
+            <button id="tab-dark" class="theme-tab" type="button" aria-pressed="true">Islands Dark</button>
+            <button id="tab-light" class="theme-tab" type="button" aria-pressed="false">Islands Light</button>
+          </div>
+          <div class="shot-frame">
+            <img id="hero-screenshot"
+                 src="assets/nativeidea-islands-dark.png"
+                 data-dark-src="assets/nativeidea-islands-dark.png"
+                 data-light-src="assets/nativeidea-islands-light.png"
+                 alt="NativeIDEA v0.1.4 running natively on macOS with Islands UI, Go syntax highlighting, Code Vision, and inlay hints"
+                 width="2560" height="1600">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Quick Install</div>
+          <h2>Install v0.1.4 in Seconds</h2>
+          <p>Install via Homebrew Cask on macOS, or download signed prebuilt packages for all 6 desktop targets directly from GitHub Releases.</p>
+        </div>
+
+        <div class="brew-box">
+          <div class="brew-cmd">
+            <span class="brew-prompt">$</span>
+            <code>brew install --cask nativeidea-dev/tap/nativeidea</code>
+          </div>
+          <button id="copy-brew" class="copy-btn" type="button"
+                  data-copy="brew install --cask nativeidea-dev/tap/nativeidea"
+                  data-default="Copy" data-copied="Copied!">Copy</button>
+        </div>
+
+        <div class="download-grid">
+          <article class="card">
+            <div><span class="arch-tag">macos-arm64</span></div>
+            <h3>macOS (Apple Silicon)</h3>
+            <p>Native arm64 bundle with built-in signed auto-updates.</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-macos-arm64.dmg"><span>.dmg Installer</span><span class="dl-size">51.6 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-macos-arm64.zip"><span>.zip Archive</span><span class="dl-size">61.6 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">macos-x64</span></div>
+            <h3>macOS (Intel)</h3>
+            <p>Native x86_64 bundle with built-in signed auto-updates.</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-macos-x64.dmg"><span>.dmg Installer</span><span class="dl-size">56.3 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-macos-x64.zip"><span>.zip Archive</span><span class="dl-size">65.6 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">windows-x64</span></div>
+            <h3>Windows (x64)</h3>
+            <p>Native desktop setup wizard or portable zip package.</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-windows-x64-setup.exe"><span>-setup.exe</span><span class="dl-size">69.3 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-windows-x64.zip"><span>.zip Portable</span><span class="dl-size">63.6 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">windows-arm64</span></div>
+            <h3>Windows (ARM64)</h3>
+            <p>Native ARM64 Windows setup wizard or portable archive.</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-windows-arm64-setup.exe"><span>-setup.exe</span><span class="dl-size">63.5 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-windows-arm64.zip"><span>.zip Portable</span><span class="dl-size">58.0 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">linux-x64</span></div>
+            <h3>Linux (x64)</h3>
+            <p>AppImage, Debian/Ubuntu <code>.deb</code>, and standalone tarball.</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-x64.AppImage"><span>.AppImage</span><span class="dl-size">65.2 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-x64.deb"><span>.deb Package</span><span class="dl-size">63.7 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-linux-x64.tar.gz"><span>.tar.gz Archive</span><span class="dl-size">63.2 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">linux-arm64</span></div>
+            <h3>Linux (ARM64)</h3>
+            <p>AppImage, Debian/Ubuntu <code>.deb</code>, and standalone tarball.</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-arm64.AppImage"><span>.AppImage</span><span class="dl-size">61.5 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-arm64.deb"><span>.deb Package</span><span class="dl-size">60.1 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-linux-arm64.tar.gz"><span>.tar.gz Archive</span><span class="dl-size">59.3 MiB</span></a>
+            </div>
+          </article>
+        </div>
+
+        <p class="checksum-note">Verify SHA-256 hashes with <a href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/checksums.txt">checksums.txt</a> or browse all release assets on <a href="https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4">GitHub Releases (v0.1.4)</a>.</p>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Core Architecture</div>
+          <h2>Built for Speed, Clarity, and Native Ergonomics</h2>
+          <p>NativeIDEA renders directly with OS-native UI controls via NSGo and runs project services inside a single Go binary.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="feature-icon">Go</div>
+            <h3>Zero Electron &amp; Zero WebView</h3>
+            <p>Pure Go + NSGo native rendering with an in-process backend (<code>CGO_ENABLED=0</code>). No Chromium runtime, no JVM heap overhead, and crisp Islands Light &amp; Dark themes with dockable tool windows and saved layouts.</p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon mint">60+</div>
+            <h3>60+ Languages with LSP, DAP &amp; Tree-sitter</h3>
+            <p>Bundled Tree-sitter grammars plus integrated LSP and DAP adapters for Go, Java (Maven/Gradle), Python, TypeScript/JS/Web, Rust, C/C++, Swift, .NET, PHP, Ruby, Dart, Zig, and more — with Code Vision, inlay hints, and refactoring.</p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon">VCS</div>
+            <h3>Git, GitHub &amp; Remote SSH Workbench</h3>
+            <p>Full Git status, diff, three-way merge conflict resolution, inline blame, worktrees, GitHub PR &amp; Actions workflows, integrated terminal, and remote SSH development via embedded <code>nativeidea-server</code>.</p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon mint">ABI</div>
+            <h3>Ed25519-Signed Native Plugin Ecosystem</h3>
+            <p>In-process compiled native plugins over NSGo's versioned <code>nativeext</code> v1 C-ABI with Ed25519 signature verification, trust tiers, lazy activation, read-only staging, automatic rollback, and official plugins including NativeVim and MybatisX.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Verified Measurements</div>
+          <h2>Real Benchmarks &amp; Package Sizes (v0.1.4)</h2>
+          <p>Measured directly on the published <code>v0.1.4</code> macOS <code>arm64</code> release bundle — Apple M3 Pro, 18 GB unified memory, macOS 27.3 (Build <code>26C62</code>).</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th class="num">Cold Startup (Median, 5 runs)</th>
+                <th class="num">Idle <code>ps RSS</code> (Median, 5 runs)</th>
+                <th class="num">macOS <code>footprint</code> Ref.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Welcome / Empty Window</strong></td>
+                <td class="num"><strong>383.7 ms</strong> (366.4–700.3 ms)</td>
+                <td class="num"><strong>190.1 MiB</strong> (152.9–190.2 MiB)</td>
+                <td class="num"><strong>76 MB</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Open Go Project</strong> (1,204 <code>.go</code> files / 532,338 Go LOC, <code>app.go</code> open)</td>
+                <td class="num"><strong>390.9 ms</strong> (381.0–451.8 ms)</td>
+                <td class="num"><strong>139.5 MiB</strong> (137.1–149.9 MiB)</td>
+                <td class="num"><strong>153 MB</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="method-box">
+          <strong>Methodology:</strong> 5 independent fresh-process launches per scenario using isolated temporary <code>HOME</code> / <code>XDG_CONFIG_HOME</code> directories (the Go project scenario pre-seeds only project trust). Cold startup measures wall-clock time from process spawn to the first on-screen normal-layer window (<code>CGWindowListCopyWindowInfo</code>, 2 ms polling) after one-time macOS post-download verification. Idle memory is sampled 8 seconds after window appearance via <code>ps -o rss= -p &lt;pid&gt;</code> (<code>MiB = KiB / 1024</code>) for the main <code>NativeIDEA</code> IDE host process, alongside <code>footprint -p &lt;pid&gt;</code>. External language servers (such as <code>gopls</code>) run in separate OS child processes and scale with workspace size.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Architecture</th>
+                <th>Installer / Package</th>
+                <th>Archive</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td><code>arm64</code></td>
+                <td><code>.dmg</code> <strong>51.6 MiB</strong> (54.1 MB)</td>
+                <td><code>.zip</code> <strong>61.6 MiB</strong> (64.6 MB)</td>
+              </tr>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td><code>x64</code></td>
+                <td><code>.dmg</code> <strong>56.3 MiB</strong> (59.0 MB)</td>
+                <td><code>.zip</code> <strong>65.6 MiB</strong> (68.8 MB)</td>
+              </tr>
+              <tr>
+                <td><strong>Windows</strong></td>
+                <td><code>x64</code></td>
+                <td><code>-setup.exe</code> <strong>69.3 MiB</strong> (72.7 MB)</td>
+                <td><code>.zip</code> <strong>63.6 MiB</strong> (66.7 MB)</td>
+              </tr>
+              <tr>
+                <td><strong>Windows</strong></td>
+                <td><code>arm64</code></td>
+                <td><code>-setup.exe</code> <strong>63.5 MiB</strong> (66.6 MB)</td>
+                <td><code>.zip</code> <strong>58.0 MiB</strong> (60.8 MB)</td>
+              </tr>
+              <tr>
+                <td><strong>Linux</strong></td>
+                <td><code>x64</code></td>
+                <td><code>.AppImage</code> <strong>65.2 MiB</strong> (68.3 MB) · <code>.deb</code> <strong>63.7 MiB</strong> (66.8 MB)</td>
+                <td><code>.tar.gz</code> <strong>63.2 MiB</strong> (66.3 MB)</td>
+              </tr>
+              <tr>
+                <td><strong>Linux</strong></td>
+                <td><code>arm64</code></td>
+                <td><code>.AppImage</code> <strong>61.5 MiB</strong> (64.4 MB) · <code>.deb</code> <strong>60.1 MiB</strong> (63.0 MB)</td>
+                <td><code>.tar.gz</code> <strong>59.3 MiB</strong> (62.1 MB)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Open Source Ecosystem</div>
+          <h2>Five Public Repositories Under nativeidea-dev</h2>
+          <p>Everything from the desktop host to the plugin SDK, official first-party plugins, marketplace registry, and Homebrew Cask tap.</p>
+        </div>
+
+        <div class="eco-grid">
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea</span>
+            <h3>Desktop IDE Host</h3>
+            <p>Core Go + NSGo desktop workbench, multi-language LSP/DAP, Git/Merge, SSH server, and signed auto-updater.</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea-plugin-sdk" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea-plugin-sdk</span>
+            <h3>Native Plugin SDK</h3>
+            <p>Official Go SDK, versioned host-service protocol, Ed25519 signing CLI, and <code>nsgo_nativeext.h</code> C-ABI contract.</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea-official-plugins" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea-official-plugins</span>
+            <h3>Official First-Party Plugins</h3>
+            <p>Compiled native plugins built on the SDK, including NativeVim and MybatisX.</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea-plugins" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea-plugins</span>
+            <h3>Plugin Marketplace Registry</h3>
+            <p>Static <code>index.json</code> marketplace registry for verifiable plugin discovery and installation.</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/homebrew-tap" rel="noopener">
+            <span class="eco-name">nativeidea-dev/homebrew-tap</span>
+            <h3>Homebrew Cask Tap</h3>
+            <p>Official macOS Homebrew Cask formulas for one-command installation and upgrades.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="roadmap-callout">
+        <h3>Honest Scope &amp; Roadmap Boundaries</h3>
+        <ul>
+          <li><strong>Database tool window:</strong> Planned — currently under active development as an official first-party native plugin.</li>
+          <li><strong>Integrated AI Agents workbench:</strong> Deferred — <em>Settings › Agents › IDE MCP Server</em> UI is present, while the integrated Agents runtime is deferred and tracked separately.</li>
+        </ul>
+      </div>
+      <div class="footer-meta">
+        <div>NativeIDEA · Open-source under <strong>Apache License 2.0</strong></div>
+        <div class="footer-links">
+          <a href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">GitHub</a>
+          <a href="https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4" rel="noopener">Releases (v0.1.4)</a>
+          <a href="https://github.com/nativeidea-dev/nativeidea/blob/main/PRODUCT.md" rel="noopener">Product</a>
+          <a href="https://github.com/nativeidea-dev/nativeidea/blob/main/SECURITY.md" rel="noopener">Security</a>
+          <a href="zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

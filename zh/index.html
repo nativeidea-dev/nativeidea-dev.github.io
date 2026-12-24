@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NativeIDEA — 基于纯 Go 与 NSGo 的高速低内存原生桌面 IDE</title>
+  <meta name="description" content="不依赖 Electron 与 WebView 的纯 Go 跨平台原生桌面 IDE。内置 60+ 语言 LSP/DAP 与 Tree-sitter、Git/三方合并、远程 SSH 终端与 Ed25519 签名原生插件，支持 macOS、Windows 与 Linux。">
+  <link rel="canonical" href="https://nativeidea-dev.github.io/zh/">
+  <link rel="alternate" hreflang="en" href="https://nativeidea-dev.github.io/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://nativeidea-dev.github.io/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://nativeidea-dev.github.io/">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NativeIDEA">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="NativeIDEA — 基于纯 Go 与 NSGo 的高速低内存原生桌面 IDE">
+  <meta property="og:description" content="不依赖 Electron 与 WebView 的纯 Go 跨平台原生桌面 IDE。实测 383.7 ms 冷启动、51.6 MiB macOS DMG，支持 60+ 语言 LSP/DAP、Git/VCS 与原生插件生态。">
+  <meta property="og:url" content="https://nativeidea-dev.github.io/zh/">
+  <meta property="og:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NativeIDEA — 基于纯 Go 与 NSGo 的高速低内存原生桌面 IDE">
+  <meta name="twitter:description" content="无 Electron、无 WebView 的纯 Go 跨平台原生桌面 IDE，实测 383.7 ms 冷启动，支持 macOS / Windows / Linux 全 6 端平台。">
+  <meta name="twitter:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script>(function(){var q=new URLSearchParams(location.search).get("theme"),s;try{s=localStorage.getItem("nativeidea-theme")}catch(_){}var t=(q==="dark"||q==="light")?q:(s==="dark"||s==="light")?s:(matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)})();</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "NativeIDEA",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows, Linux",
+    "softwareVersion": "0.1.4",
+    "inLanguage": "zh-Hans",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://nativeidea-dev.github.io/zh/",
+    "downloadUrl": "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4",
+    "screenshot": "https://nativeidea-dev.github.io/assets/nativeidea-islands-dark.png",
+    "description": "不依赖 Electron 与 WebView 的纯 Go 跨平台原生桌面 IDE，内置 60+ 语言 LSP/DAP、Git/VCS、集成终端与 Ed25519 签名原生插件。",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="../assets/icon.svg" alt="NativeIDEA 图标" width="30" height="30">
+        <span>NativeIDEA</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#download">下载安装</a>
+        <a href="#features">核心特性</a>
+        <a href="#benchmarks">实测性能</a>
+        <a href="#ecosystem">生态仓库</a>
+      </nav>
+      <div class="header-actions">
+        <a class="chip-btn" href="../" hreflang="en" lang="en">English</a>
+        <button id="theme-toggle" class="chip-btn" type="button" data-label-dark="深色" data-label-light="浅色">浅色</button>
+        <a class="chip-btn" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge"><span class="dot"></span>v0.1.4 · 纯 Go &amp; NSGo · 无 Electron / 无 WebView</div>
+        <h1>基于纯 Go 与 NSGo 的<br>高速、低内存原生桌面 IDE</h1>
+        <p class="lead">单一原生桌面可执行程序与进程内 Go 后端（<code>CGO_ENABLED=0</code>），内置 60+ 语言 LSP/DAP、Git 三方合并、远程 SSH 开发、集成终端与 Ed25519 签名原生插件，完整支持 macOS、Windows 与 Linux。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#download">下载 v0.1.4</a>
+          <a class="btn btn-secondary" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">访问 GitHub</a>
+        </div>
+        <div class="hero-metrics" aria-label="v0.1.4 实测核心指标">
+          <span class="metric-pill"><strong>383.7 ms</strong> 欢迎页冷启动</span>
+          <span class="metric-pill"><strong>190.1 MiB</strong> 空闲 RSS（76 MB 物理内存）</span>
+          <span class="metric-pill"><strong>51.6 MiB</strong> macOS arm64 DMG</span>
+          <span class="metric-pill"><strong>6 端支持</strong> macOS · Windows · Linux</span>
+        </div>
+
+        <div class="showcase-wrap">
+          <div class="theme-tabs" role="group" aria-label="界面主题切换">
+            <button id="tab-dark" class="theme-tab" type="button" aria-pressed="true">Islands Dark 深色</button>
+            <button id="tab-light" class="theme-tab" type="button" aria-pressed="false">Islands Light 浅色</button>
+          </div>
+          <div class="shot-frame">
+            <img id="hero-screenshot"
+                 src="../assets/nativeidea-islands-dark.png"
+                 data-dark-src="../assets/nativeidea-islands-dark.png"
+                 data-light-src="../assets/nativeidea-islands-light.png"
+                 alt="NativeIDEA v0.1.4 在 macOS 上的原生 Islands 工作台界面，展示 Go 语法高亮、Code Vision 与 Inlay Hints"
+                 width="2560" height="1600">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">快速安装</div>
+          <h2>一键安装 v0.1.4</h2>
+          <p>macOS 可通过 Homebrew Cask 直接安装，也可从 GitHub Releases 直接获取全部 6 个桌面目标平台的预构建安装包。</p>
+        </div>
+
+        <div class="brew-box">
+          <div class="brew-cmd">
+            <span class="brew-prompt">$</span>
+            <code>brew install --cask nativeidea-dev/tap/nativeidea</code>
+          </div>
+          <button id="copy-brew" class="copy-btn" type="button"
+                  data-copy="brew install --cask nativeidea-dev/tap/nativeidea"
+                  data-default="复制命令" data-copied="已复制">复制命令</button>
+        </div>
+
+        <div class="download-grid">
+          <article class="card">
+            <div><span class="arch-tag">macos-arm64</span></div>
+            <h3>macOS（Apple Silicon）</h3>
+            <p>原生 arm64 应用包，内置签名校验自动更新。</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-macos-arm64.dmg"><span>.dmg 安装镜像</span><span class="dl-size">51.6 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-macos-arm64.zip"><span>.zip 压缩包</span><span class="dl-size">61.6 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">macos-x64</span></div>
+            <h3>macOS（Intel）</h3>
+            <p>原生 x86_64 应用包，内置签名校验自动更新。</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-macos-x64.dmg"><span>.dmg 安装镜像</span><span class="dl-size">56.3 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-macos-x64.zip"><span>.zip 压缩包</span><span class="dl-size">65.6 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">windows-x64</span></div>
+            <h3>Windows（x64）</h3>
+            <p>提供标准安装向导与绿色便携版压缩包。</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-windows-x64-setup.exe"><span>-setup.exe 安装包</span><span class="dl-size">69.3 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-windows-x64.zip"><span>.zip 便携版</span><span class="dl-size">63.6 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">windows-arm64</span></div>
+            <h3>Windows（ARM64）</h3>
+            <p>原生 ARM64 Windows 安装向导与便携压缩包。</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-windows-arm64-setup.exe"><span>-setup.exe 安装包</span><span class="dl-size">63.5 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-windows-arm64.zip"><span>.zip 便携版</span><span class="dl-size">58.0 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">linux-x64</span></div>
+            <h3>Linux（x64）</h3>
+            <p>提供 AppImage、Debian / Ubuntu <code>.deb</code> 与独立归档包。</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-x64.AppImage"><span>.AppImage</span><span class="dl-size">65.2 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-x64.deb"><span>.deb 安装包</span><span class="dl-size">63.7 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-linux-x64.tar.gz"><span>.tar.gz 压缩包</span><span class="dl-size">63.2 MiB</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div><span class="arch-tag">linux-arm64</span></div>
+            <h3>Linux（ARM64）</h3>
+            <p>提供 AppImage、Debian / Ubuntu <code>.deb</code> 与独立归档包。</p>
+            <div class="dl-links">
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-arm64.AppImage"><span>.AppImage</span><span class="dl-size">61.5 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/nativeidea-0.1.4-linux-arm64.deb"><span>.deb 安装包</span><span class="dl-size">60.1 MiB</span></a>
+              <a class="dl-link" href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/NativeIDEA-0.1.4-linux-arm64.tar.gz"><span>.tar.gz 压缩包</span><span class="dl-size">59.3 MiB</span></a>
+            </div>
+          </article>
+        </div>
+
+        <p class="checksum-note">可通过 <a href="https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.4/checksums.txt">checksums.txt</a> 核验 SHA-256 校验和，或前往 <a href="https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4">GitHub Releases（v0.1.4）</a> 查看完整发行说明。</p>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">核心架构</div>
+          <h2>为响应速度、清晰排版与原生交互而生</h2>
+          <p>NativeIDEA 通过 NSGo 直接调用各操作系统原生控件绘制界面，并在单一 Go 进程内承载项目服务。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="feature-icon">Go</div>
+            <h3>零 Electron、零 WebView 纯 Go+NSGo 架构</h3>
+            <p>采用纯 Go 与 NSGo 原生渲染引擎及进程内后端（<code>CGO_ENABLED=0</code>），告别 Chromium 与 JVM 内存开销；内置 Islands 浅色 / 深色主题、可停靠工具窗口与自定义布局保存。</p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon mint">60+</div>
+            <h3>60+ 语言 LSP / DAP 与 Tree-sitter 支持</h3>
+            <p>内置 Tree-sitter 语法解析以及 Go、Java（Maven/Gradle）、Python、TypeScript/JS/Web、Rust、C/C++、Swift、.NET、PHP、Ruby、Dart、Zig 等语言 LSP 与 DAP 适配器，提供 Code Vision、Inlay Hints 与重构能力。</p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon">VCS</div>
+            <h3>Git、GitHub 与远程 SSH 开发工作台</h3>
+            <p>内置 Git 状态管理、差异对比、三方合并冲突解决、行内 Blame、Worktree、GitHub PR / Actions 工作流、集成终端，以及基于内置 <code>nativeidea-server</code> 的远程 SSH 开发。</p>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon mint">ABI</div>
+            <h3>Ed25519 签名原生插件生态</h3>
+            <p>基于 NSGo 版本化 <code>nativeext</code> v1 C-ABI 进程内加载编译型原生插件，具备 Ed25519 签名验证、信任分级、按需懒加载、只读暂存与首启自动回滚，官方已提供 NativeVim 与 MybatisX 等插件。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">真实硬件实测</div>
+          <h2>实测性能与 6 端安装包体积（v0.1.4）</h2>
+          <p>基于公开发布的 <code>v0.1.4</code> macOS <code>arm64</code> 应用包实测 — Apple M3 Pro，18 GB 统一内存，macOS 27.3（Build <code>26C62</code>）。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>测试场景</th>
+                <th class="num">冷启动耗时（5 轮中位数）</th>
+                <th class="num">空闲内存 <code>ps RSS</code>（5 轮中位数）</th>
+                <th class="num">macOS <code>footprint</code> 参考</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>空项目 / 欢迎页（Welcome Window）</strong></td>
+                <td class="num"><strong>383.7 ms</strong>（366.4–700.3 ms）</td>
+                <td class="num"><strong>190.1 MiB</strong>（152.9–190.2 MiB）</td>
+                <td class="num"><strong>76 MB</strong></td>
+              </tr>
+              <tr>
+                <td><strong>打开大型开源 Go 项目</strong>（1,204 个 <code>.go</code> 文件 / 532,338 行 Go 代码，打开 <code>app.go</code>）</td>
+                <td class="num"><strong>390.9 ms</strong>（381.0–451.8 ms）</td>
+                <td class="num"><strong>139.5 MiB</strong>（137.1–149.9 MiB）</td>
+                <td class="num"><strong>153 MB</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="method-box">
+          <strong>测量口径：</strong>每项测试独立启动 5 轮全新进程，使用干净隔离的临时 <code>HOME</code> / <code>XDG_CONFIG_HOME</code> 目录（打开 Go 项目场景仅预置项目信任标记）。冷启动耗时在完成 macOS 首次下载签名校验后，统计从拉起应用进程至 <code>CGWindowListCopyWindowInfo</code>（每 2 ms 轮询）首次检测到正常层级主窗口呈现的墙钟时间。空闲内存于窗口呈现并静默 8 秒后，使用 <code>ps -o rss= -p &lt;pid&gt;</code>（<code>MiB = KiB / 1024</code>）读取 <code>NativeIDEA</code> 主进程 RSS，并附 <code>footprint -p &lt;pid&gt;</code> 物理内存参考。外部语言服务器（如 <code>gopls</code>）作为独立子进程运行，随项目规模变化。
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>平台</th>
+                <th>架构</th>
+                <th>安装程序 / 打包格式</th>
+                <th>压缩归档</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td><code>arm64</code></td>
+                <td><code>.dmg</code> <strong>51.6 MiB</strong>（54.1 MB）</td>
+                <td><code>.zip</code> <strong>61.6 MiB</strong>（64.6 MB）</td>
+              </tr>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td><code>x64</code></td>
+                <td><code>.dmg</code> <strong>56.3 MiB</strong>（59.0 MB）</td>
+                <td><code>.zip</code> <strong>65.6 MiB</strong>（68.8 MB）</td>
+              </tr>
+              <tr>
+                <td><strong>Windows</strong></td>
+                <td><code>x64</code></td>
+                <td><code>-setup.exe</code> <strong>69.3 MiB</strong>（72.7 MB）</td>
+                <td><code>.zip</code> <strong>63.6 MiB</strong>（66.7 MB）</td>
+              </tr>
+              <tr>
+                <td><strong>Windows</strong></td>
+                <td><code>arm64</code></td>
+                <td><code>-setup.exe</code> <strong>63.5 MiB</strong>（66.6 MB）</td>
+                <td><code>.zip</code> <strong>58.0 MiB</strong>（60.8 MB）</td>
+              </tr>
+              <tr>
+                <td><strong>Linux</strong></td>
+                <td><code>x64</code></td>
+                <td><code>.AppImage</code> <strong>65.2 MiB</strong>（68.3 MB） · <code>.deb</code> <strong>63.7 MiB</strong>（66.8 MB）</td>
+                <td><code>.tar.gz</code> <strong>63.2 MiB</strong>（66.3 MB）</td>
+              </tr>
+              <tr>
+                <td><strong>Linux</strong></td>
+                <td><code>arm64</code></td>
+                <td><code>.AppImage</code> <strong>61.5 MiB</strong>（64.4 MB） · <code>.deb</code> <strong>60.1 MiB</strong>（63.0 MB）</td>
+                <td><code>.tar.gz</code> <strong>59.3 MiB</strong>（62.1 MB）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">开源生态</div>
+          <h2>nativeidea-dev 组织下的 5 个核心公开仓库</h2>
+          <p>覆盖桌面 IDE 主程序、原生插件 SDK、官方第一方插件、插件市场注册表与 macOS Homebrew Cask 仓库。</p>
+        </div>
+
+        <div class="eco-grid">
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea</span>
+            <h3>桌面 IDE 主仓库</h3>
+            <p>核心 Go + NSGo 桌面工作台、多语言 LSP/DAP、Git 三方合并、SSH 远程开发与签名自动更新。</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea-plugin-sdk" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea-plugin-sdk</span>
+            <h3>原生插件 SDK</h3>
+            <p>官方 Go 插件 SDK、版本化宿主服务协议、Ed25519 签名打包 CLI 与 <code>nsgo_nativeext.h</code> C-ABI 契约。</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea-official-plugins" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea-official-plugins</span>
+            <h3>官方第一方插件</h3>
+            <p>基于 SDK 构建的官方编译型原生插件仓库，包含 NativeVim 与 MybatisX。</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/nativeidea-plugins" rel="noopener">
+            <span class="eco-name">nativeidea-dev/nativeidea-plugins</span>
+            <h3>插件市场注册表</h3>
+            <p>基于静态 <code>index.json</code> 的社区插件市场注册表，支持可验证的插件发现与安装。</p>
+          </a>
+          <a class="card eco-card" href="https://github.com/nativeidea-dev/homebrew-tap" rel="noopener">
+            <span class="eco-name">nativeidea-dev/homebrew-tap</span>
+            <h3>Homebrew Cask 仓库</h3>
+            <p>macOS 官方 Homebrew Cask 配方，支持命令行一键安装与升级。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="roadmap-callout">
+        <h3>诚实路线图与当前功能边界</h3>
+        <ul>
+          <li><strong>Database 工具窗口：</strong>规划中 — 正作为官方第一方原生插件持续开发中。</li>
+          <li><strong>内置 AI Agents 工作台：</strong>暂缓 — <em>设置 › Agents › IDE MCP Server</em> 配置界面已实现，内置 Agents 运行时暂缓并独立跟踪。</li>
+        </ul>
+      </div>
+      <div class="footer-meta">
+        <div>NativeIDEA · 基于 <strong>Apache License 2.0</strong> 开源协议</div>
+        <div class="footer-links">
+          <a href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">GitHub</a>
+          <a href="https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4" rel="noopener">发行版（v0.1.4）</a>
+          <a href="https://github.com/nativeidea-dev/nativeidea/blob/main/PRODUCT.md" rel="noopener">产品说明</a>
+          <a href="https://github.com/nativeidea-dev/nativeidea/blob/main/SECURITY.md" rel="noopener">安全策略</a>
+          <a href="../" hreflang="en" lang="en">English</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="../app.js"></script>
+</body>
+</html>
