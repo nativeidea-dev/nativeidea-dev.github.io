@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NativeIDEA — 基于纯 Go 与 NSGo 的高速低内存原生桌面 IDE</title>
-  <meta name="description" content="不依赖 Electron 与 WebView 的纯 Go 跨平台原生桌面 IDE。内置 60+ 语言 LSP/DAP 与 Tree-sitter、Git/三方合并、远程 SSH 终端与 Ed25519 签名原生插件，支持 macOS、Windows 与 Linux。">
+  <meta name="description" content="不依赖 Electron、WebView 与 JVM 的纯 Go 跨平台原生桌面 IDE。内置 60+ 语言 LSP/DAP 与 Tree-sitter、Git/三方合并、远程 SSH 终端与 Ed25519 签名原生插件，支持 macOS、Windows 与 Linux。">
   <link rel="canonical" href="https://nativeidea-dev.github.io/zh/">
   <link rel="alternate" hreflang="en" href="https://nativeidea-dev.github.io/">
   <link rel="alternate" hreflang="zh-Hans" href="https://nativeidea-dev.github.io/zh/">
@@ -14,14 +14,14 @@
   <meta property="og:site_name" content="NativeIDEA">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="NativeIDEA — 基于纯 Go 与 NSGo 的高速低内存原生桌面 IDE">
-  <meta property="og:description" content="不依赖 Electron 与 WebView 的纯 Go 跨平台原生桌面 IDE。实测 383.7 ms 冷启动、51.6 MiB macOS DMG，支持 60+ 语言 LSP/DAP、Git/VCS 与原生插件生态。">
+  <meta property="og:description" content="不依赖 Electron、WebView 与 JVM 的纯 Go 跨平台原生桌面 IDE。实测 383.7 ms 冷启动、51.6 MiB macOS DMG，支持 60+ 语言 LSP/DAP、Git/VCS 与原生插件生态。">
   <meta property="og:url" content="https://nativeidea-dev.github.io/zh/">
   <meta property="og:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NativeIDEA — 基于纯 Go 与 NSGo 的高速低内存原生桌面 IDE">
-  <meta name="twitter:description" content="无 Electron、无 WebView 的纯 Go 跨平台原生桌面 IDE，实测 383.7 ms 冷启动，支持 macOS / Windows / Linux 全 6 端平台。">
+  <meta name="twitter:description" content="无 Electron、无 WebView、无 JVM 的纯 Go 跨平台原生桌面 IDE，实测 383.7 ms 冷启动，支持 macOS / Windows / Linux 全 6 端平台。">
   <meta name="twitter:image" content="https://nativeidea-dev.github.io/assets/og-preview.png">
   <link rel="stylesheet" href="../styles.css">
   <script>(function(){var q=new URLSearchParams(location.search).get("theme"),s;try{s=localStorage.getItem("nativeidea-theme")}catch(_){}var t=(q==="dark"||q==="light")?q:(s==="dark"||s==="light")?s:(matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)})();</script>
@@ -38,7 +38,7 @@
     "url": "https://nativeidea-dev.github.io/zh/",
     "downloadUrl": "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4",
     "screenshot": "https://nativeidea-dev.github.io/assets/nativeidea-islands-dark.png",
-    "description": "不依赖 Electron 与 WebView 的纯 Go 跨平台原生桌面 IDE，内置 60+ 语言 LSP/DAP、Git/VCS、集成终端与 Ed25519 签名原生插件。",
+    "description": "不依赖 Electron、WebView 与 JVM 的纯 Go 跨平台原生桌面 IDE，内置 60+ 语言 LSP/DAP、Git/VCS、集成终端与 Ed25519 签名原生插件。",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -57,6 +57,7 @@
       <nav class="nav-links" aria-label="主导航">
         <a href="#download">下载安装</a>
         <a href="#features">核心特性</a>
+        <a href="#compare">对比</a>
         <a href="#benchmarks">实测性能</a>
         <a href="#ecosystem">生态仓库</a>
       </nav>
@@ -71,11 +72,12 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="hero-badge"><span class="dot"></span>v0.1.4 · 纯 Go &amp; NSGo · 无 Electron / 无 WebView</div>
+        <div class="hero-badge"><span class="dot"></span>v0.1.4 · 纯 Go &amp; NSGo · 无 Electron / 无 WebView / 无 JVM</div>
         <h1>基于纯 Go 与 NSGo 的<br>高速、低内存原生桌面 IDE</h1>
         <p class="lead">单一原生桌面可执行程序与进程内 Go 后端（<code>CGO_ENABLED=0</code>），内置 60+ 语言 LSP/DAP、Git 三方合并、远程 SSH 开发、集成终端与 Ed25519 签名原生插件，完整支持 macOS、Windows 与 Linux。</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#download">下载 v0.1.4</a>
+          <a class="btn btn-secondary" href="#compare">对比 IntelliJ IDEA</a>
           <a class="btn btn-secondary" href="https://github.com/nativeidea-dev/nativeidea" rel="noopener">访问 GitHub</a>
         </div>
         <div class="hero-metrics" aria-label="v0.1.4 实测核心指标">
@@ -219,6 +221,136 @@
             <div class="feature-icon mint">ABI</div>
             <h3>Ed25519 签名原生插件生态</h3>
             <p>基于 NSGo 版本化 <code>nativeext</code> v1 C-ABI 进程内加载编译型原生插件，具备 Ed25519 签名验证、信任分级、按需懒加载、只读暂存与首启自动回滚，官方已提供 NativeVim 与 MybatisX 等插件。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">客观对比</div>
+          <h2>NativeIDEA vs IntelliJ IDEA</h2>
+          <p>延续熟悉的 IDEA 快捷键与工作台交互逻辑，在底层采用截然不同的纯 Go 原生架构取舍。以下 NativeIDEA 数据来自 <code>v0.1.4</code> 真实硬件实测，IntelliJ IDEA 信息严格引自 JetBrains 官方发布接口与系统要求文档，不编造任何未实测数据。</p>
+        </div>
+
+        <p class="compare-scroll-hint" aria-hidden="true">左右滑动查看完整对比表 →</p>
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="col-dim" scope="col">对比维度</th>
+                <th class="col-native" scope="col">
+                  <span class="col-head">
+                    <img src="../assets/icon.svg" alt="" width="20" height="20">
+                    <span>NativeIDEA</span>
+                    <span class="col-badge">v0.1.4</span>
+                  </span>
+                </th>
+                <th class="col-idea" scope="col">
+                  <span class="col-head">
+                    <span>IntelliJ IDEA</span>
+                    <span class="col-badge muted">2026.3.2</span>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-dim">架构与运行时</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>纯 Go + NSGo 原生桌面 UI</strong></span>
+                  <span class="cell-sub">进程内 Go 后端（<code>CGO_ENABLED=0</code>），零 Electron、零 WebView、零 JVM。</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>JVM 平台</strong></span>
+                  <span class="cell-sub">基于 IntelliJ Platform 与 JetBrains Runtime（JVM）运行。</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">macOS <code>arm64</code> 安装包体积</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>51.6 MiB</strong>（54.1 MB）<span class="compare-pill">约 1/31</span></span>
+                  <span class="cell-sub">公开发布的 <code>v0.1.4</code> Apple Silicon <code>.dmg</code> 安装镜像。</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>1.56 GiB</strong> / 1,597.2 MiB（1.67 GB）</span>
+                  <span class="cell-sub">官方 <code>idea-2026.3.2-aarch64.dmg</code>（Build <code>263.9005.84</code>，<code>1,674,757,522</code> 字节）。</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">冷启动到主窗口可见</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>383.7 ms</strong>（欢迎页）· <strong>390.9 ms</strong>（532k 行 Go 仓）</span>
+                  <span class="cell-sub">Apple M3 Pro（18 GB）/ macOS 27.3 实测 5 轮中位数。</span>
+                </td>
+                <td>
+                  <span class="cell-main"><span class="unmeasured-tag">未在同机实测</span></span>
+                  <span class="cell-sub">测试机未安装 IntelliJ IDEA，不估算亦不编造启动耗时。</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">内存占用 / 官方内存要求</td>
+                <td class="col-native">
+                  <span class="cell-main">宿主 <code>footprint</code>：<strong>76 MB</strong>（欢迎页）/ <strong>153 MB</strong><span class="nowrap">（532k 行 Go 仓）</span></span>
+                  <span class="cell-sub">静默 8 秒 <code>ps RSS</code>：<strong>190.1 MiB</strong> / <strong>139.5 MiB</strong>（仅 IDE 主进程，不含外部 <code>gopls</code>）。</span>
+                </td>
+                <td>
+                  <span class="cell-main">官方系统要求：<strong>8 GB 总内存；IDE 进程需 3 GB 可用内存</strong></span>
+                  <span class="cell-sub">官方文档要求 10 GB 磁盘空间。运行期内存：<span class="unmeasured-tag">未在同机实测</span></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">插件机制</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong><code>nativeext</code> v1 C-ABI + Ed25519 签名原生插件</strong></span>
+                  <span class="cell-sub">编译型进程内原生插件，支持信任分级、懒加载与首启自动回滚（如 NativeVim、MybatisX）。</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>成熟的 JVM 插件市场</strong></span>
+                  <span class="cell-sub">沉淀十余年的数千款社区与商业插件，生态极为完备。</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-dim">许可协议与分发</td>
+                <td class="col-native">
+                  <span class="cell-main"><strong>Apache-2.0 开源免费</strong> <span class="compare-pill">全量开源</span></span>
+                  <span class="cell-sub">全 6 端桌面目标免费使用、开源可审计。</span>
+                </td>
+                <td>
+                  <span class="cell-main"><strong>统一安装包</strong>（免费核心能力 + Ultimate 商业订阅）</span>
+                  <span class="cell-sub">自 2025.3 起合并分发，提供免费核心功能与可选 Ultimate 商业订阅（30 天免费试用）。</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="compare-footnote">
+          <strong>数据来源与说明：</strong>NativeIDEA <code>v0.1.4</code> 的启动与内存指标为 Apple M3 Pro / 18 GB / macOS 27.3 同机 5 轮中位数实测（详见下方 <a href="#benchmarks">实测性能</a> 口径说明）。IntelliJ IDEA <code>2026.3.2</code>（Build <code>263.9005.84</code>，2026-12-17 发布）的 macOS <code>arm64</code> 安装包体积取自 <a href="https://data.services.jetbrains.com/products/releases?code=IIU&amp;latest=true&amp;type=release" rel="noopener">JetBrains 官方发布接口</a>；内存、磁盘及统一分发条款取自 <a href="https://www.jetbrains.com/help/idea/installation-guide.html" rel="noopener">JetBrains 官方安装指南</a>。IntelliJ IDEA 的冷启动与运行期 RSS 均未在同机实测。IntelliJ IDEA 为 JetBrains s.r.o. 的注册商标，NativeIDEA 为独立开源项目。
+        </div>
+
+        <div class="tradeoff-grid">
+          <article class="card tradeoff-card tradeoff-native">
+            <span class="tradeoff-kicker">选型建议</span>
+            <h3>适合选择 NativeIDEA 的场景</h3>
+            <ul class="tradeoff-list">
+              <li><strong>极致启动与轻量化体验：</strong>日常频繁开关项目，看重 400 ms 内冷启动、低宿主内存与约 52 MiB 小巧安装包。</li>
+              <li><strong>纯 Go 与多语言日常编辑：</strong>基于 60+ 语言 LSP/DAP 与 Tree-sitter，覆盖 Git 三方合并、调试与集成终端。</li>
+              <li><strong>轻量级远程 SSH 开发：</strong>通过内置 <code>nativeidea-server</code> 连接远端主机，避免沉重的远程 JVM 开销。</li>
+              <li><strong>开源与低开销原生插件：</strong>偏好 Apache-2.0 开源协议与 <code>nativeext</code> v1 C-ABI 签名原生插件体验。</li>
+            </ul>
+          </article>
+
+          <article class="card tradeoff-card tradeoff-idea">
+            <span class="tradeoff-kicker">当前边界</span>
+            <h3>IntelliJ IDEA 当前领先的领域</h3>
+            <ul class="tradeoff-list">
+              <li><strong>深入的 Java / Kotlin / Spring 重构与静态分析：</strong>长期沉淀的框架级语义理解、重构与代码检查能力。</li>
+              <li><strong>开箱即用的内置 Database 工具：</strong>完整的内置数据库工作台（NativeIDEA 的 Database 窗口正以官方插件形态开发中）。</li>
+              <li><strong>海量 JVM 插件生态：</strong>数千款成熟插件覆盖各类细分框架与企业级研发流程。</li>
+              <li><strong>内置 AI 助手与企业级生态：</strong>开箱即用的深度 AI 集成（NativeIDEA 内置 Agents 运行时目前处于暂缓规划）。</li>
+            </ul>
           </article>
         </div>
       </div>
