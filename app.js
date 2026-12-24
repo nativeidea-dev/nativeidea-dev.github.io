@@ -65,18 +65,27 @@
         copyBtn.textContent = copiedLabel;
         window.setTimeout(function () { copyBtn.textContent = defaultLabel; }, 1800);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd).then(done, done);
-      } else {
+      var fallbackCopy = function () {
         var ta = document.createElement("textarea");
         ta.value = cmd;
+        ta.setAttribute("readonly", "");
         ta.style.position = "fixed";
         ta.style.opacity = "0";
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand("copy"); } catch (_) {}
+        var ok = false;
+        try {
+          ok = Boolean(document.execCommand("copy"));
+        } catch (_) {
+          ok = false;
+        }
         document.body.removeChild(ta);
-        done();
+        if (ok) done();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(done, fallbackCopy);
+      } else {
+        fallbackCopy();
       }
     });
   }
