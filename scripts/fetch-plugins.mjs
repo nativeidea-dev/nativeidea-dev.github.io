@@ -1,14 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 
 const REGISTRY_URL = "https://raw.githubusercontent.com/nativeidea-dev/nativeidea-plugins/main/index.json";
+const OFFICIAL_SVG_PREFIX = "https://raw.githubusercontent.com/nativeidea-dev/nativeidea-official-plugins/main/plugins/";
 const LIVE_FILE = path.resolve("src/data/plugins-live.json");
 const FALLBACK_FILE = path.resolve("src/data/plugins-fallback.json");
-const ICONS_DIR = path.resolve("public/assets/plugins");
+const ICONS_OUT_DIR = path.resolve("public/assets/plugins");
+const ICONS_FALLBACK_DIR = path.resolve("src/data/plugin-icons-fallback");
+const LOCAL_ICON_RE = /^\/assets\/plugins\/[a-z0-9._-]+\.png$/i;
 
 const args = new Set(process.argv.slice(2));
 const STRICT = args.has("--strict");
 const UPDATE_FALLBACK = args.has("--update-fallback");
+const ENSURE_ONLY = args.has("--ensure-icons");
 
 function assertHttpsUrl(raw, field) {
   if (typeof raw !== "string" || !raw.trim()) return "";
@@ -25,20 +30,53 @@ function assertHttpsUrl(raw, field) {
 }
 
 function sanitizeId(id) {
-  return String(id || "plugin")
+  const cleaned = String(id || "")
     .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "plugin";
+    .trim();
+  if (!cleaned || cleaned.includes("..") || !/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/.test(cleaned)) {
+    throw new Error(`Invalid plugin ID for icon filename: ${JSON.stringify(id)}`);
+  }
+  return cleaned;
 }
 
-function isSafeSvg(text) {
+function isSafeOfficialSvg(text) {
   if (!text || text.length > 131072) return false;
   if (!/<svg\b/i.test(text)) return false;
+  if (/<!DOCTYPE\b/i.test(text)) return false;
+  if (/<!ENTITY\b/i.test(text)) return false;
+  if (/<\?/.test(text)) return false;
   if (/<script\b/i.test(text)) return false;
   if (/<foreignObject\b/i.test(text)) return false;
   if (/\bon[a-z]+\s*=/i.test(text)) return false;
   if (/javascript\s*:/i.test(text)) return false;
+  // Reject external href / xlink:href and external url(...) references (only internal #id allowed)
+  if (/(?:xlink:)?href\s*=\s*["']\s*(?!#)/i.test(text)) return false;
+  if (/url\(\s*["']?\s*(?!#)/i.test(text)) return false;
   return true;
+}
+
+function isValidPngMagic(buf) {
+  if (!buf || buf.length < 8) return false;
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  for (let i = 0; i < sig.length; i++) {
+    if (buf[i] !== sig[i]) return false;
+  }
+  return true;
+}
+
+function isValidWebpMagic(buf) {
+  if (!buf || buf.length < 12) return false;
+  return (
+    buf.toString("ascii", 0, 4) === "RIFF" &&
+    buf.toString("ascii", 8, 12) === "WEBP"
+  );
+}
+
+function validateLocalIconPath(p) {
+  if (typeof p !== "string" || p.includes("..") || !LOCAL_ICON_RE.test(p)) {
+    throw new Error(`Invalid local icon path: ${p}`);
+  }
+  return p;
 }
 
 function validateRegistry(data) {
@@ -50,8 +88,15 @@ function validateRegistry(data) {
       if (pub && pub.website) assertHttpsUrl(pub.website, `publishers.${pubKey}.website`);
     }
   }
+  const seenBaseNames = new Set();
   for (const p of data.plugins) {
     if (!p.id || !p.name) throw new Error("Plugin entry missing id or name");
+    const baseName = sanitizeId(p.id);
+    if (seenBaseNames.has(baseName)) {
+      throw new Error(`Plugin icon baseName collision detected: ${baseName}`);
+    }
+    seenBaseNames.add(baseName);
+
     if (p.homepage) p.homepage = assertHttpsUrl(p.homepage, `${p.id}.homepage`);
     if (p.repository) p.repository = assertHttpsUrl(p.repository, `${p.id}.repository`);
     if (p.icon_url) p.icon_url = assertHttpsUrl(p.icon_url, `${p.id}.icon_url`);
@@ -71,56 +116,121 @@ function validateRegistry(data) {
   return data;
 }
 
-async function mirrorIcon(plugin) {
+async function rasterizeToPng128(inputBuffer, isSvg = false) {
+  const img = isSvg ? sharp(inputBuffer, { density: 288 }) : sharp(inputBuffer);
+  return img
+    .resize(128, 128, {
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+function cleanIconsDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const entry of fs.readdirSync(dir)) {
+    if (entry.toLowerCase().endsWith(".svg")) {
+      fs.unlinkSync(path.join(dir, entry));
+    }
+  }
+}
+
+function hydrateIconsFromFallback() {
+  cleanIconsDir(ICONS_OUT_DIR);
+  if (!fs.existsSync(ICONS_FALLBACK_DIR)) return;
+  for (const entry of fs.readdirSync(ICONS_FALLBACK_DIR)) {
+    if (entry.toLowerCase().endsWith(".png")) {
+      fs.copyFileSync(path.join(ICONS_FALLBACK_DIR, entry), path.join(ICONS_OUT_DIR, entry));
+    }
+  }
+}
+
+async function mirrorIconAsPng(plugin, publishers) {
   if (!plugin.icon_url) return null;
   const baseName = sanitizeId(plugin.id);
-  fs.mkdirSync(ICONS_DIR, { recursive: true });
+  const outFilename = `${baseName}.png`;
+  const outPath = path.join(ICONS_OUT_DIR, outFilename);
+  const localUrl = validateLocalIconPath(`/assets/plugins/${outFilename}`);
 
-  // Prefer sibling transparent vector icon.svg when upstream icon_url points to icon.png
-  const candidates = [];
-  if (/\/icon\.png$/i.test(plugin.icon_url)) {
-    candidates.push({ url: plugin.icon_url.replace(/\/icon\.png$/i, "/icon.svg"), ext: "svg" });
-  }
-  const origExt = plugin.icon_url.toLowerCase().endsWith(".svg")
-    ? "svg"
-    : plugin.icon_url.toLowerCase().endsWith(".webp")
-      ? "webp"
-      : "png";
-  candidates.push({ url: plugin.icon_url, ext: origExt });
+  const isOfficial = Boolean(publishers?.[plugin.publisher]?.official === true);
+  const allowOfficialSvg =
+    isOfficial &&
+    plugin.icon_url.startsWith(OFFICIAL_SVG_PREFIX) &&
+    /\/icon\.png$/i.test(plugin.icon_url);
 
-  for (const cand of candidates) {
+  // 1. Official-only crisp sibling icon.svg -> rasterized to 128x128 transparent PNG via sharp
+  if (allowOfficialSvg) {
+    const svgUrl = assertHttpsUrl(plugin.icon_url.replace(/\/icon\.png$/i, "/icon.svg"), `${plugin.id}.official_svg`);
     try {
-      const safeUrl = assertHttpsUrl(cand.url, `${plugin.id}.icon_mirror`);
-      const res = await fetch(safeUrl, {
+      const res = await fetch(svgUrl, {
         headers: { "User-Agent": "nativeidea-website-builder" },
         signal: AbortSignal.timeout(10000),
       });
-      if (!res.ok) continue;
-
-      if (cand.ext === "svg") {
+      if (res.ok) {
         const svgText = await res.text();
-        if (!isSafeSvg(svgText)) {
-          console.warn(`[fetch:plugins] Rejected unsafe SVG for ${plugin.id} from ${safeUrl}`);
-          continue;
+        if (isSafeOfficialSvg(svgText)) {
+          const pngBuf = await rasterizeToPng128(Buffer.from(svgText, "utf8"), true);
+          fs.writeFileSync(outPath, pngBuf);
+          return localUrl;
         }
-        const outName = `${baseName}.svg`;
-        fs.writeFileSync(path.join(ICONS_DIR, outName), svgText, "utf8");
-        return `/assets/plugins/${outName}`;
-      } else {
-        const buf = Buffer.from(await res.arrayBuffer());
-        if (buf.length === 0 || buf.length > 524288) continue;
-        const outName = `${baseName}.${cand.ext}`;
-        fs.writeFileSync(path.join(ICONS_DIR, outName), buf);
-        return `/assets/plugins/${outName}`;
+        console.warn(`[fetch:plugins] Rejected unsafe official SVG for ${plugin.id}`);
       }
     } catch {
-      // Try next candidate
+      // Fall through to raster PNG/WebP fetch
     }
   }
-  return null;
+
+  // 2. Standard raster icon path (strictly image/png or image/webp + magic bytes + sharp re-encode)
+  try {
+    const safeUrl = assertHttpsUrl(plugin.icon_url, `${plugin.id}.icon_url`);
+    if (/\.svg(?:$|\?)/i.test(safeUrl)) {
+      console.warn(`[fetch:plugins] Blocked SVG icon URL for plugin ${plugin.id}: ${safeUrl}`);
+      return null;
+    }
+    const res = await fetch(safeUrl, {
+      headers: { "User-Agent": "nativeidea-website-builder" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+
+    const ct = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (ct !== "image/png" && ct !== "image/webp") {
+      console.warn(`[fetch:plugins] Rejected disallowed Content-Type "${ct}" for ${plugin.id}`);
+      return null;
+    }
+
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length === 0 || buf.length > 524288) return null;
+
+    const magicOk = (ct === "image/png" && isValidPngMagic(buf)) || (ct === "image/webp" && isValidWebpMagic(buf));
+    if (!magicOk) {
+      console.warn(`[fetch:plugins] Rejected invalid magic bytes for ${plugin.id} (${ct})`);
+      return null;
+    }
+
+    const pngBuf = await rasterizeToPng128(buf, false);
+    fs.writeFileSync(outPath, pngBuf);
+    return localUrl;
+  } catch {
+    return null;
+  }
 }
 
 async function main() {
+  if (ENSURE_ONLY) {
+    // Hydrate gitignored public/assets/plugins/ from committed fallback if empty
+    const hasPngs =
+      fs.existsSync(ICONS_OUT_DIR) &&
+      fs.readdirSync(ICONS_OUT_DIR).some((f) => f.toLowerCase().endsWith(".png"));
+    if (!hasPngs) {
+      hydrateIconsFromFallback();
+    }
+    return;
+  }
+
+  cleanIconsDir(ICONS_OUT_DIR);
+
   try {
     const res = await fetch(REGISTRY_URL, {
       headers: { Accept: "application/json", "User-Agent": "nativeidea-website-builder" },
@@ -133,17 +243,16 @@ async function main() {
     const data = validateRegistry(raw);
 
     for (const plugin of data.plugins) {
-      const localIcon = await mirrorIcon(plugin);
+      const baseName = sanitizeId(plugin.id);
+      const localIcon = await mirrorIconAsPng(plugin, data.publishers);
       if (localIcon) {
         plugin.local_icon_url = localIcon;
       } else {
-        // Fallback to any already-committed local icon
-        const base = sanitizeId(plugin.id);
-        for (const ext of ["svg", "png", "webp"]) {
-          if (fs.existsSync(path.join(ICONS_DIR, `${base}.${ext}`))) {
-            plugin.local_icon_url = `/assets/plugins/${base}.${ext}`;
-            break;
-          }
+        // Fallback to tracked PNG if live icon download failed
+        const fallbackPng = path.join(ICONS_FALLBACK_DIR, `${baseName}.png`);
+        if (fs.existsSync(fallbackPng)) {
+          fs.copyFileSync(fallbackPng, path.join(ICONS_OUT_DIR, `${baseName}.png`));
+          plugin.local_icon_url = validateLocalIconPath(`/assets/plugins/${baseName}.png`);
         }
       }
     }
@@ -153,12 +262,20 @@ async function main() {
       fetched_at: new Date().toISOString(),
     };
     fs.writeFileSync(LIVE_FILE, JSON.stringify(enriched, null, 2) + "\n", "utf8");
+
     if (UPDATE_FALLBACK) {
+      cleanIconsDir(ICONS_FALLBACK_DIR);
+      for (const entry of fs.readdirSync(ICONS_OUT_DIR)) {
+        if (entry.toLowerCase().endsWith(".png")) {
+          fs.copyFileSync(path.join(ICONS_OUT_DIR, entry), path.join(ICONS_FALLBACK_DIR, entry));
+        }
+      }
       fs.writeFileSync(FALLBACK_FILE, JSON.stringify(data, null, 2) + "\n", "utf8");
-      console.log(`[fetch:plugins] Updated committed fallback ${FALLBACK_FILE}`);
+      console.log(`[fetch:plugins] Updated committed fallback JSON and 128x128 PNG icons`);
     }
+
     console.log(
-      `[fetch:plugins] Synced ${data.plugins.length} validated plugins & mirrored icons from nativeidea-plugins/index.json`
+      `[fetch:plugins] Synced ${data.plugins.length} validated plugins & rasterized 128x128 PNG icons from nativeidea-plugins/index.json`
     );
   } catch (err) {
     if (STRICT) {
@@ -167,15 +284,11 @@ async function main() {
     }
     if (fs.existsSync(FALLBACK_FILE)) {
       const fallback = validateRegistry(JSON.parse(fs.readFileSync(FALLBACK_FILE, "utf8")));
+      hydrateIconsFromFallback();
       for (const plugin of fallback.plugins) {
-        if (!plugin.local_icon_url) {
-          const base = sanitizeId(plugin.id);
-          for (const ext of ["svg", "png", "webp"]) {
-            if (fs.existsSync(path.join(ICONS_DIR, `${base}.${ext}`))) {
-              plugin.local_icon_url = `/assets/plugins/${base}.${ext}`;
-              break;
-            }
-          }
+        const baseName = sanitizeId(plugin.id);
+        if (fs.existsSync(path.join(ICONS_OUT_DIR, `${baseName}.png`))) {
+          plugin.local_icon_url = validateLocalIconPath(`/assets/plugins/${baseName}.png`);
         }
       }
       fs.writeFileSync(

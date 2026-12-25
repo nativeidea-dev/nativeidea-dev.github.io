@@ -311,9 +311,11 @@ const clientPlugins = plugins.map((p) => {
 
       if (!grid || !overlay || !dialog) return;
 
+      const LOCAL_ICON_RE = /^\/assets\/plugins\/[a-z0-9._-]+\.png$/i;
+
       function safeUrl(raw, allowLocalIcon) {
         if (typeof raw !== "string" || !raw.trim()) return "";
-        if (allowLocalIcon && raw.startsWith("/assets/plugins/") && !raw.includes("..")) {
+        if (allowLocalIcon && !raw.includes("..") && LOCAL_ICON_RE.test(raw)) {
           return raw;
         }
         try {

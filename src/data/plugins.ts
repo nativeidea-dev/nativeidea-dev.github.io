@@ -71,8 +71,15 @@ export function sanitizeExternalUrl(raw?: string): string {
   }
 }
 
+const LOCAL_PLUGIN_ICON_RE = /^\/assets\/plugins\/[a-z0-9._-]+\.png$/i;
+
 export function sanitizeIconUrl(localUrl?: string, remoteUrl?: string): string {
-  if (localUrl && typeof localUrl === "string" && localUrl.startsWith("/assets/plugins/") && !localUrl.includes("..")) {
+  if (
+    localUrl &&
+    typeof localUrl === "string" &&
+    !localUrl.includes("..") &&
+    LOCAL_PLUGIN_ICON_RE.test(localUrl)
+  ) {
     return localUrl;
   }
   return sanitizeExternalUrl(remoteUrl);

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/fetch-plugins.mjs --ensure-icons && astro dev",
     "fetch:plugins": "node scripts/fetch-plugins.mjs",
-    "build": "astro build && npx pagefind --site dist",
+    "build": "node scripts/fetch-plugins.mjs --ensure-icons && astro build && npx pagefind --site dist",
     "preview": "astro preview",
     "check:redline": "node scripts/check-redline.mjs"
   },
@@ -15,6 +15,7 @@
     "astro": "^5.12.0"
   },
   "devDependencies": {
-    "pagefind": "^1.3.0"
+    "pagefind": "^1.3.0",
+    "sharp": "^0.34.5"
   }
 }

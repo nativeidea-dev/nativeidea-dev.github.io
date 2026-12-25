@@ -15,7 +15,7 @@ const FORBIDDEN_EXT = new RegExp("\\." + ["o", "i", "plugin"].join(""), "i");
 const FORBIDDEN_CDN = new RegExp(["mint", "cdn\\.com"].join(""), "i");
 const FORBIDDEN_MAC_PATH = new RegExp("/" + "Users" + "/[A-Za-z0-9._-]+/");
 const FORBIDDEN_LINUX_PATH = new RegExp("/" + "home" + "/[A-Za-z0-9._-]+/");
-const FORBIDDEN_WIN_PATH = new RegExp("[A-Za-z]:\\\\" + "Users" + "\\\\[A-Za-z0-9._-]+\\\\");
+const FORBIDDEN_WIN_PATH = new RegExp("[A-Za-z]:\\\\" + "Users" + "\\\\[A-Za-z0-9._-]+\\\\", "i");
 const FORBIDDEN_SECRET = new RegExp(
   [
     "gh" + "p_[A-Za-z0-9]{20,}",
@@ -82,6 +82,26 @@ for (const dir of DIRS_TO_SCAN) {
   walk(dir);
 }
 
+// Enforce ZERO .svg files inside plugin icon directories (same-origin SVG XSS defense)
+const pluginIconDirs = [
+  path.resolve("public/assets/plugins"),
+  path.resolve("dist/assets/plugins"),
+  path.resolve("src/data/plugin-icons-fallback"),
+];
+for (const dir of pluginIconDirs) {
+  if (!fs.existsSync(dir)) continue;
+  for (const entry of fs.readdirSync(dir)) {
+    if (entry.toLowerCase().endsWith(".svg")) {
+      violations.push({
+        file: path.join(dir, entry),
+        line: 1,
+        rule: "forbidden-same-origin-plugin-svg",
+        sample: `Plugin icon must be rasterized PNG, found SVG: ${entry}`,
+      });
+    }
+  }
+}
+
 // Verify all internal links inside dist/ resolve to real built files.
 const distDir = path.resolve("dist");
 const brokenLinks = [];
@@ -124,7 +144,7 @@ function checkLinks(dir) {
 
 checkLinks(distDir);
 
-// Check preserved root files & mirrored plugin icons exist in dist/
+// Check preserved root files & mirrored PNG plugin icons exist in dist/
 const REQUIRED_DIST = [
   "index.html",
   "zh/index.html",
@@ -142,9 +162,9 @@ const REQUIRED_DIST = [
   "assets/nativeidea-islands-dark.png",
   "assets/nativeidea-islands-light.png",
   "assets/og-preview.png",
-  "assets/plugins/nativeidea-database.svg",
-  "assets/plugins/nativeidea-mybatisx.svg",
-  "assets/plugins/nativeidea-vim.svg",
+  "assets/plugins/nativeidea.database.png",
+  "assets/plugins/nativeidea.mybatisx.png",
+  "assets/plugins/nativeidea.vim.png",
   "pagefind/pagefind.js",
 ];
 
@@ -171,5 +191,5 @@ if (violations.length > 0 || brokenLinks.length > 0 || missingRequired.length > 
 }
 
 console.log(
-  `[check:redline] PASSED — scanned ${filesScanned} files (0 redline/secret/path violations), verified ${linksChecked} internal links (0 broken), and confirmed all ${REQUIRED_DIST.length} required root/plugin-icon/pagefind artifacts.`
+  `[check:redline] PASSED — scanned ${filesScanned} files (0 redline/secret/path/plugin-svg violations), verified ${linksChecked} internal links (0 broken), and confirmed all ${REQUIRED_DIST.length} required root/PNG-icon/pagefind artifacts.`
 );
