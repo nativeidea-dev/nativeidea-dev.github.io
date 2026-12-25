@@ -75,7 +75,8 @@
             }
           }
         }
-      ]
+      ],
+      "local_icon_url": "/assets/plugins/nativeidea-database.svg"
     },
     {
       "id": "nativeidea.mybatisx",
@@ -212,7 +213,8 @@
             }
           }
         }
-      ]
+      ],
+      "local_icon_url": "/assets/plugins/nativeidea-mybatisx.svg"
     },
     {
       "id": "nativeidea.vim",
@@ -275,7 +277,8 @@
             }
           }
         }
-      ]
+      ],
+      "local_icon_url": "/assets/plugins/nativeidea-vim.svg"
     }
   ],
   "revoked": {}

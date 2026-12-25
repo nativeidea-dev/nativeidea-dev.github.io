@@ -2,7 +2,14 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localizePath, type Locale } from "../data/navigation";
 import { RELEASE } from "../data/release";
-import { REGISTRY, formatBytes, getCategoryLabel, getLatestVersion } from "../data/plugins";
+import {
+  REGISTRY,
+  formatBytes,
+  getCategoryLabel,
+  getLatestVersion,
+  sanitizeExternalUrl,
+  sanitizeIconUrl,
+} from "../data/plugins";
 
 interface Props {
   lang: Locale;
@@ -39,21 +46,23 @@ const clientPlugins = plugins.map((p) => {
     category: (p.category || "tools").toLowerCase(),
     categoryLabel: getCategoryLabel(p.category || "tools", lang),
     description: (isZh && p.description_locales?.["zh-Hans"]) || p.description,
-    iconUrl: p.icon_url || "",
-    homepage: p.homepage || p.repository || "",
-    repository: p.repository || "",
+    iconUrl: sanitizeIconUrl(p.local_icon_url, p.icon_url),
+    homepage: sanitizeExternalUrl(p.homepage) || sanitizeExternalUrl(p.repository),
+    repository: sanitizeExternalUrl(p.repository),
     featured: Boolean(p.featured),
     permissions: p.permissions || [],
     contributions: p.contributions || [],
     version: latest?.version || "0.1.0",
     minIdeVersion: latest?.min_ide_version || "0.1.0",
     releaseNotes: latest?.release_notes || "",
-    artifacts: Object.entries(latest?.artifacts || {}).map(([target, info]) => ({
-      target,
-      url: info.url,
-      sha256: info.sha256,
-      sizeLabel: formatBytes(info.size),
-    })),
+    artifacts: Object.entries(latest?.artifacts || {})
+      .map(([target, info]) => ({
+        target,
+        url: sanitizeExternalUrl(info.url),
+        sha256: info.sha256 || "",
+        sizeLabel: formatBytes(info.size),
+      }))
+      .filter((a) => Boolean(a.url)),
   };
 });
 ---
@@ -145,14 +154,9 @@ const clientPlugins = plugins.map((p) => {
             data-search={`${p.id} ${p.name} ${p.publisher} ${p.description} ${p.categoryLabel}`.toLowerCase()}
           >
             <div class="ni-mk-card-head">
-              <span class="ni-mk-icon">
+              <span class:list={["ni-mk-icon", { "is-fallback": !p.iconUrl }]} data-fallback-letter={p.name.slice(0, 1)}>
                 {p.iconUrl ? (
-                  <img
-                    src={p.iconUrl}
-                    alt=""
-                    loading="lazy"
-                    onerror={`this.replaceWith(Object.assign(document.createElement('span'),{textContent:${JSON.stringify(p.name.slice(0, 1))}}))`}
-                  />
+                  <img src={p.iconUrl} alt="" width="32" height="32" decoding="async" data-plugin-img />
                 ) : (
                   <span>{p.name.slice(0, 1)}</span>
                 )}
@@ -235,9 +239,9 @@ const clientPlugins = plugins.map((p) => {
       </p>
     </div>
 
-    <!-- Accessible Plugin Detail Modal Dialog -->
+    <!-- Accessible Plugin Detail Modal Dialog (DOM-only, zero innerHTML) -->
     <div class="ni-mk-overlay" id="mk-modal-overlay" aria-hidden="true">
-      <div class="ni-mk-dialog" role="dialog" aria-modal="true" aria-labelledby="mk-modal-name" id="mk-modal-dialog">
+      <div class="ni-mk-dialog" role="dialog" aria-modal="true" aria-labelledby="mk-modal-name" id="mk-modal-dialog" tabindex="-1">
         <button type="button" class="ni-mk-close" id="mk-modal-close" aria-label={isZh ? "关闭详情" : "Close details"}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18M6 6l12 12" />
@@ -253,6 +257,11 @@ const clientPlugins = plugins.map((p) => {
         </div>
 
         <p class="ni-mk-dialog-desc" id="mk-modal-desc"></p>
+
+        <div class="ni-mk-notes" id="mk-modal-notes" style="display:none;">
+          <strong id="mk-modal-notes-title"></strong>
+          <span id="mk-modal-notes-body"></span>
+        </div>
 
         <dl class="ni-mk-facts">
           <div>
@@ -281,7 +290,7 @@ const clientPlugins = plugins.map((p) => {
         </details>
 
         <div class="ni-mk-dialog-actions">
-          <a id="mk-modal-homepage" class="ni-btn ni-btn-ghost" href="#" target="_blank" rel="noopener noreferrer" style="height:38px;font-size:13.5px;">
+          <a id="mk-modal-homepage" class="ni-btn ni-btn-ghost" href="https://github.com/nativeidea-dev/nativeidea-official-plugins" target="_blank" rel="noopener noreferrer" style="height:38px;font-size:13.5px;">
             {isZh ? "查看源码与文档 ↗" : "View Source & Docs ↗"}
           </a>
         </div>
@@ -297,14 +306,45 @@ const clientPlugins = plugins.map((p) => {
       const sortBtns = document.querySelectorAll("[data-mk-sort]");
       const catBtns = document.querySelectorAll("[data-mk-cat]");
       const overlay = document.getElementById("mk-modal-overlay");
+      const dialog = document.getElementById("mk-modal-dialog");
       const closeBtn = document.getElementById("mk-modal-close");
 
-      if (!grid || !overlay) return;
+      if (!grid || !overlay || !dialog) return;
+
+      function safeUrl(raw, allowLocalIcon) {
+        if (typeof raw !== "string" || !raw.trim()) return "";
+        if (allowLocalIcon && raw.startsWith("/assets/plugins/") && !raw.includes("..")) {
+          return raw;
+        }
+        try {
+          const parsed = new URL(raw);
+          return parsed.protocol === "https:" ? parsed.toString() : "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function applyFallbackIcon(container, letter) {
+        container.replaceChildren();
+        container.classList.add("is-fallback");
+        const span = document.createElement("span");
+        span.textContent = letter || "?";
+        container.appendChild(span);
+      }
+
+      // Attach clean error handlers to pre-rendered card icons (zero inline onerror strings)
+      grid.querySelectorAll("img[data-plugin-img]").forEach((img) => {
+        img.addEventListener("error", () => {
+          const box = img.closest(".ni-mk-icon");
+          if (box) applyFallbackIcon(box, box.getAttribute("data-fallback-letter") || "?");
+        });
+      });
 
       const byId = new Map(clientPlugins.map((p) => [p.id, p]));
       let activeCat = "all";
       let activeSort = "featured";
       let query = "";
+      let lastFocusedEl = null;
 
       function applyFilters() {
         const cards = Array.from(grid.querySelectorAll("[data-plugin-card]"));
@@ -356,13 +396,18 @@ const clientPlugins = plugins.map((p) => {
         });
       });
 
-      function openPlugin(id) {
+      function openPlugin(id, triggerEl) {
         const p = byId.get(id);
         if (!p) return;
+        lastFocusedEl = triggerEl || document.activeElement;
+
         const iconEl = document.getElementById("mk-modal-icon");
         const nameEl = document.getElementById("mk-modal-name");
         const pubEl = document.getElementById("mk-modal-pub");
         const descEl = document.getElementById("mk-modal-desc");
+        const notesBox = document.getElementById("mk-modal-notes");
+        const notesTitle = document.getElementById("mk-modal-notes-title");
+        const notesBody = document.getElementById("mk-modal-notes-body");
         const idEl = document.getElementById("mk-modal-id");
         const verEl = document.getElementById("mk-modal-ver");
         const permsEl = document.getElementById("mk-modal-perms");
@@ -372,80 +417,177 @@ const clientPlugins = plugins.map((p) => {
         const homeEl = document.getElementById("mk-modal-homepage");
 
         if (iconEl) {
-          iconEl.innerHTML = "";
-          if (p.iconUrl) {
+          iconEl.replaceChildren();
+          iconEl.classList.remove("is-fallback");
+          const validIcon = safeUrl(p.iconUrl, true);
+          if (validIcon) {
             const img = document.createElement("img");
-            img.src = p.iconUrl;
-            img.alt = "";
-            img.onerror = () => {
-              iconEl.innerHTML = `<span>${p.name.slice(0, 1)}</span>`;
-            };
+            img.setAttribute("src", validIcon);
+            img.setAttribute("alt", "");
+            img.setAttribute("width", "32");
+            img.setAttribute("height", "32");
+            img.setAttribute("decoding", "async");
+            img.addEventListener("error", () => applyFallbackIcon(iconEl, p.name.slice(0, 1)));
             iconEl.appendChild(img);
           } else {
-            iconEl.innerHTML = `<span>${p.name.slice(0, 1)}</span>`;
+            applyFallbackIcon(iconEl, p.name.slice(0, 1));
           }
         }
+
         if (nameEl) nameEl.textContent = p.name;
+
         if (pubEl) {
-          pubEl.innerHTML = p.official
-            ? `${p.publisher} <span class="ni-verified-pill">${isZh ? "官方认证" : "Official"}</span>`
-            : p.publisher;
+          pubEl.replaceChildren();
+          pubEl.appendChild(document.createTextNode(p.publisher));
+          if (p.official) {
+            pubEl.appendChild(document.createTextNode(" "));
+            const badge = document.createElement("span");
+            badge.className = "ni-verified-pill";
+            badge.textContent = isZh ? "官方认证" : "Official";
+            pubEl.appendChild(badge);
+          }
         }
+
         if (descEl) descEl.textContent = p.description;
+
+        if (notesBox && notesTitle && notesBody) {
+          if (p.releaseNotes && p.releaseNotes.trim()) {
+            notesTitle.textContent = isZh ? `v${p.version} 发布说明` : `v${p.version} Release Notes`;
+            notesBody.textContent = p.releaseNotes;
+            notesBox.style.display = "block";
+          } else {
+            notesBox.style.display = "none";
+          }
+        }
+
         if (idEl) idEl.textContent = p.id;
         if (verEl) verEl.textContent = `v${p.version} · NativeIDEA ≥ ${p.minIdeVersion}`;
         if (permsEl) permsEl.textContent = p.permissions.length ? p.permissions.join(", ") : "—";
         if (contribsEl) contribsEl.textContent = p.contributions.length ? p.contributions.join(", ") : "—";
+
         if (installEl) {
-          installEl.innerHTML = isZh
-            ? `在 NativeIDEA 中打开 <b>设置 › 插件 › 插件市场</b>，搜索 <b>${p.name}</b> 即可一键下载并自动完成 Ed25519 签名验证与安装。`
-            : `Open <b>Settings › Plugins › Marketplace</b> in NativeIDEA and search for <b>${p.name}</b> to install with automatic Ed25519 signature verification.`;
+          installEl.replaceChildren();
+          if (isZh) {
+            installEl.appendChild(document.createTextNode("在 NativeIDEA 中打开 "));
+            const b1 = document.createElement("b");
+            b1.textContent = "设置 › 插件 › 插件市场";
+            installEl.appendChild(b1);
+            installEl.appendChild(document.createTextNode("，搜索 "));
+            const b2 = document.createElement("b");
+            b2.textContent = p.name;
+            installEl.appendChild(b2);
+            installEl.appendChild(document.createTextNode(" 即可一键下载并自动完成 Ed25519 签名验证与安装。"));
+          } else {
+            installEl.appendChild(document.createTextNode("Open "));
+            const b1 = document.createElement("b");
+            b1.textContent = "Settings › Plugins › Marketplace";
+            installEl.appendChild(b1);
+            installEl.appendChild(document.createTextNode(" in NativeIDEA and search for "));
+            const b2 = document.createElement("b");
+            b2.textContent = p.name;
+            installEl.appendChild(b2);
+            installEl.appendChild(document.createTextNode(" to install with automatic Ed25519 signature verification."));
+          }
         }
+
         if (artEl) {
-          artEl.innerHTML = p.artifacts
-            .map(
-              (a) => `
-              <div class="ni-mk-art-row">
-                <a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.target}</a>
-                <div class="ni-mk-art-meta">
-                  <span>${a.sizeLabel}</span>
-                  <button type="button" class="ni-copy-mini" data-copy="${a.sha256}" data-default="SHA-256" data-copied="${isZh ? "已复制" : "Copied!"}">SHA-256</button>
-                </div>
-              </div>`
-            )
-            .join("");
+          artEl.replaceChildren();
+          for (const a of p.artifacts) {
+            const validArtUrl = safeUrl(a.url, false);
+            if (!validArtUrl) continue;
+            const row = document.createElement("div");
+            row.className = "ni-mk-art-row";
+
+            const link = document.createElement("a");
+            link.setAttribute("href", validArtUrl);
+            link.setAttribute("target", "_blank");
+            link.setAttribute("rel", "noopener noreferrer");
+            link.textContent = a.target;
+
+            const meta = document.createElement("div");
+            meta.className = "ni-mk-art-meta";
+
+            const sizeSpan = document.createElement("span");
+            sizeSpan.textContent = a.sizeLabel;
+            meta.appendChild(sizeSpan);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.setAttribute("type", "button");
+            copyBtn.className = "ni-copy-mini";
+            copyBtn.setAttribute("data-copy", a.sha256);
+            copyBtn.setAttribute("data-default", "SHA-256");
+            copyBtn.setAttribute("data-copied", isZh ? "已复制" : "Copied!");
+            copyBtn.textContent = "SHA-256";
+            meta.appendChild(copyBtn);
+
+            row.appendChild(link);
+            row.appendChild(meta);
+            artEl.appendChild(row);
+          }
         }
+
         if (homeEl) {
-          homeEl.href = p.homepage || p.repository || "https://github.com/nativeidea-dev/nativeidea-official-plugins";
+          const validHome =
+            safeUrl(p.homepage, false) ||
+            safeUrl(p.repository, false) ||
+            "https://github.com/nativeidea-dev/nativeidea-official-plugins";
+          homeEl.setAttribute("href", validHome);
         }
 
         overlay.classList.add("is-open");
         overlay.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        if (closeBtn) closeBtn.focus();
       }
 
       function closeModal() {
         overlay.classList.remove("is-open");
         overlay.setAttribute("aria-hidden", "true");
         document.body.style.overflow = "";
+        if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+          lastFocusedEl.focus();
+        }
+        lastFocusedEl = null;
       }
 
       grid.addEventListener("click", (e) => {
         const card = e.target && e.target.closest ? e.target.closest("[data-plugin-card]") : null;
-        if (card) openPlugin(card.getAttribute("data-plugin-card"));
+        if (card) openPlugin(card.getAttribute("data-plugin-card"), card);
       });
       if (closeBtn) closeBtn.addEventListener("click", closeModal);
       overlay.addEventListener("click", (e) => {
         if (e.target === overlay) closeModal();
       });
+
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && overlay.classList.contains("is-open")) closeModal();
+        if (!overlay.classList.contains("is-open")) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeModal();
+          return;
+        }
+        // Focus trap inside modal dialog
+        if (e.key === "Tab") {
+          const focusable = Array.from(
+            dialog.querySelectorAll('a[href], button:not([disabled]), summary, input, [tabindex]:not([tabindex="-1"])')
+          ).filter((el) => el.offsetParent !== null);
+          if (focusable.length === 0) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       });
 
-      // Support ?plugin=<id> deep linking from homepage or search
       const initial = new URLSearchParams(window.location.search).get("plugin");
       if (initial && byId.has(initial)) {
-        openPlugin(initial);
+        const card = grid.querySelector(`[data-plugin-card="${CSS.escape(initial)}"]`);
+        openPlugin(initial, card);
       }
     })();
   </script>

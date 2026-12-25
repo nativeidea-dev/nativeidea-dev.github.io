@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { localizePath, type Locale } from "../data/navigation";
 import { RELEASE } from "../data/release";
-import { REGISTRY, getCategoryLabel, getLatestVersion } from "../data/plugins";
+import { REGISTRY, getCategoryLabel, getLatestVersion, sanitizeIconUrl } from "../data/plugins";
 
 interface Props {
   lang: Locale;
@@ -178,7 +178,7 @@ const shortcuts = [
     </section>
 
     <!-- Section 2: Compact Homebrew Quick-Install & Release Bar -->
-    <section class="ni-wrap ni-quickbar" aria-label={isZh ? "快速安装" : "Quick install"}>
+    <section id="download" class="ni-wrap ni-quickbar" aria-label={isZh ? "快速安装" : "Quick install"} style="scroll-margin-top: 84px;">
       <div class="ni-eyebrow">{isZh ? "快速安装" : "QUICK INSTALL"}</div>
       <div class="ni-quickbar-row">
         <div class="ni-quickbar-icon">
@@ -207,7 +207,8 @@ const shortcuts = [
     </section>
 
     <!-- Section 3: Benchmark 4-Column Stat Strip -->
-    <section class="ni-section">
+    <section id="benchmarks" class="ni-section" style="scroll-margin-top: 72px;">
+      <div id="compare" style="scroll-margin-top: 72px;"></div>
       <div class="ni-wrap">
         <div class="ni-eyebrow">{isZh ? "实测性能" : "BENCHMARK"}</div>
         <h2 class="ni-h2">
@@ -280,7 +281,7 @@ const shortcuts = [
     </section>
 
     <!-- Section 4: 4x2 Bento Feature Grid -->
-    <section class="ni-section">
+    <section id="features" class="ni-section" style="scroll-margin-top: 72px;">
       <div class="ni-wrap">
         <div class="ni-eyebrow">{isZh ? "一个窗口，应有尽有" : "EVERYTHING IN ONE WINDOW"}</div>
         <h2 class="ni-h2">
@@ -347,7 +348,7 @@ const shortcuts = [
     </section>
 
     <!-- Section 5: Plugin Marketplace Preview Strip -->
-    <section class="ni-section">
+    <section id="ecosystem" class="ni-section" style="scroll-margin-top: 72px;">
       <div class="ni-wrap">
         <div class="ni-plug-head">
           <div>
@@ -371,18 +372,21 @@ const shortcuts = [
         <div class="ni-plug-grid">
           {REGISTRY.plugins.map((p) => {
             const latest = getLatestVersion(p);
+            const iconSrc = sanitizeIconUrl(p.local_icon_url, p.icon_url);
             return (
               <a
                 class="ni-plug"
                 href={`${localizePath("/plugins/", lang)}?plugin=${encodeURIComponent(p.id)}`}
               >
-                <div class="ni-plug-icon">
-                  {p.icon_url ? (
+                <div class:list={["ni-plug-icon", { "is-fallback": !iconSrc }]} data-fallback-letter={p.name.slice(0, 1)}>
+                  {iconSrc ? (
                     <img
-                      src={p.icon_url}
+                      src={iconSrc}
                       alt={p.name}
-                      loading="lazy"
-                      onerror={`this.replaceWith(Object.assign(document.createElement('span'),{textContent:${JSON.stringify(p.name.slice(0, 1))}}))`}
+                      width="30"
+                      height="30"
+                      decoding="async"
+                      data-home-plugin-img
                     />
                   ) : (
                     <span>{p.name.slice(0, 1)}</span>
@@ -397,7 +401,7 @@ const shortcuts = [
           })}
 
           <a class="ni-plug" href={localizePath("/plugins/quickstart/", lang)}>
-            <div class="ni-plug-icon" style="background: linear-gradient(135deg, #2f66d4, #0d9488);">
+            <div class="ni-plug-icon is-fallback" style="background: linear-gradient(135deg, #2f66d4, #0d9488);">
               <span>+</span>
             </div>
             <div class="ni-plug-text">
@@ -491,6 +495,17 @@ const shortcuts = [
           btns.forEach(function (b) { b.classList.toggle("is-on", b === btn); });
           macRows.forEach(function (el) { el.style.display = os === "mac" ? "inline-flex" : "none"; });
           winRows.forEach(function (el) { el.style.display = os === "win" ? "inline-flex" : "none"; });
+        });
+      });
+      document.querySelectorAll("img[data-home-plugin-img]").forEach(function (img) {
+        img.addEventListener("error", function () {
+          var box = img.closest(".ni-plug-icon");
+          if (!box) return;
+          box.replaceChildren();
+          box.classList.add("is-fallback");
+          var s = document.createElement("span");
+          s.textContent = box.getAttribute("data-fallback-letter") || "?";
+          box.appendChild(s);
         });
       });
     })();

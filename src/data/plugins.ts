@@ -1,4 +1,6 @@
-import pluginsCache from "./plugins-cache.json";
+import fs from "node:fs";
+import path from "node:path";
+import fallbackData from "./plugins-fallback.json";
 
 export interface PluginArtifact {
   url: string;
@@ -22,6 +24,7 @@ export interface PluginEntry {
   description_locales?: Record<string, string>;
   category: string;
   icon_url?: string;
+  local_icon_url?: string;
   homepage?: string;
   repository?: string;
   featured?: boolean;
@@ -44,7 +47,36 @@ export interface PluginsRegistry {
   fetched_at?: string;
 }
 
-export const REGISTRY = pluginsCache as PluginsRegistry;
+function loadRegistry(): PluginsRegistry {
+  const livePath = path.resolve("src/data/plugins-live.json");
+  if (fs.existsSync(livePath)) {
+    try {
+      return JSON.parse(fs.readFileSync(livePath, "utf8")) as PluginsRegistry;
+    } catch {
+      // Fall through to committed fallback
+    }
+  }
+  return fallbackData as PluginsRegistry;
+}
+
+export const REGISTRY: PluginsRegistry = loadRegistry();
+
+export function sanitizeExternalUrl(raw?: string): string {
+  if (!raw || typeof raw !== "string") return "";
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" ? parsed.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+export function sanitizeIconUrl(localUrl?: string, remoteUrl?: string): string {
+  if (localUrl && typeof localUrl === "string" && localUrl.startsWith("/assets/plugins/") && !localUrl.includes("..")) {
+    return localUrl;
+  }
+  return sanitizeExternalUrl(remoteUrl);
+}
 
 export function getLatestVersion(plugin: PluginEntry): PluginVersion {
   return plugin.versions[0];

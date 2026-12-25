@@ -156,16 +156,16 @@ const fullTitle = `${title} — NativeIDEA`;
       var backdrop = document.getElementById("mobile-drawer-backdrop");
       if (toggle && sidebar) {
         toggle.addEventListener("click", function () {
+          var mobileDrawer = document.getElementById("mobile-drawer");
+          var openMenu = document.getElementById("mobile-menu-open");
           var open = sidebar.classList.toggle("is-open");
+          if (open && mobileDrawer) {
+            mobileDrawer.classList.remove("is-open");
+            if (openMenu) openMenu.setAttribute("aria-expanded", "false");
+          }
           toggle.setAttribute("aria-expanded", open ? "true" : "false");
           if (backdrop) backdrop.classList.toggle("is-open", open);
         });
-        if (backdrop) {
-          backdrop.addEventListener("click", function () {
-            sidebar.classList.remove("is-open");
-            toggle.setAttribute("aria-expanded", "false");
-          });
-        }
       }
 
       // Active heading tracking in right TOC

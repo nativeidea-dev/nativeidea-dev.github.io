@@ -376,7 +376,8 @@ pre {
     height: 56px;
   }
   .ni-header-inner {
-    padding: 0 16px;
+    padding: 0 14px;
+    gap: 8px;
   }
   .ni-search-trigger,
   .ni-header-right {
@@ -384,6 +385,40 @@ pre {
   }
   .ni-mobile-actions {
     display: flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .ni-header-inner {
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .ni-header-left {
+    gap: 8px;
+    min-width: 0;
+  }
+  .ni-brand {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .ni-brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .ni-locale-btn {
+    height: 30px;
+    padding: 0 7px;
+    gap: 3px;
+  }
+  .ni-locale-label {
+    display: none;
+  }
+  .ni-mobile-actions {
+    gap: 2px;
+  }
+  .ni-icon-btn {
+    width: 30px;
+    height: 30px;
   }
 }
 
@@ -450,6 +485,43 @@ pre {
 .ni-drawer-links a:hover {
   background: var(--ni-accent-soft);
   color: var(--ni-text-strong);
+}
+
+.ni-drawer-locale {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--ni-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ni-text-subtle);
+}
+
+.ni-drawer-locale-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ni-drawer-locale-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--ni-border);
+  background: var(--ni-card);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ni-text-muted);
+}
+
+.ni-drawer-locale-links a.is-active {
+  border-color: var(--ni-accent);
+  background: var(--ni-accent-soft);
+  color: var(--ni-text-strong);
+  font-weight: 600;
 }
 
 /* =========================================================================
@@ -951,6 +1023,13 @@ pre {
   gap: 8px;
 }
 
+.ni-update-badge-heading {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  scroll-margin-top: calc(var(--ni-header-h) + 20px);
+}
+
 .ni-update-badge {
   display: inline-flex;
   align-items: center;
@@ -962,6 +1041,7 @@ pre {
   font-family: var(--ni-font-mono);
   font-size: 13px;
   font-weight: 600;
+  text-decoration: none !important;
 }
 
 .ni-update-date {

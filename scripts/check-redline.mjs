@@ -1,29 +1,64 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOTS_TO_SCAN = ["src", "public", "dist", "scripts", ".github"];
+const DIRS_TO_SCAN = ["src", "public", "dist", "scripts", ".github"];
+const ROOT_FILES_TO_SCAN = ["astro.config.mjs", "package.json", "tsconfig.json"];
 const TEXT_EXTS = new Set([
   ".html", ".css", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".astro",
   ".md", ".mdx", ".json", ".xml", ".txt", ".yml", ".yaml", ".svg",
 ]);
 
-// Construct forbidden patterns dynamically so no forbidden literal resides in source.
+// Dynamically construct forbidden patterns so no literal secrets or forbidden names exist in source.
 const FORBIDDEN_BRAND = new RegExp(["op", "en", "id", "ea"].join(""), "i");
 const FORBIDDEN_CSS_PREFIX = new RegExp("\\b" + ["o", "i", "-"].join("") + "[a-z]", "i");
 const FORBIDDEN_EXT = new RegExp("\\." + ["o", "i", "plugin"].join(""), "i");
 const FORBIDDEN_CDN = new RegExp(["mint", "cdn\\.com"].join(""), "i");
-const FORBIDDEN_LOCAL_PATH = /\/Users\/[A-Za-z0-9._-]+\//;
+const FORBIDDEN_MAC_PATH = new RegExp("/" + "Users" + "/[A-Za-z0-9._-]+/");
+const FORBIDDEN_LINUX_PATH = new RegExp("/" + "home" + "/[A-Za-z0-9._-]+/");
+const FORBIDDEN_WIN_PATH = new RegExp("[A-Za-z]:\\\\" + "Users" + "\\\\[A-Za-z0-9._-]+\\\\");
+const FORBIDDEN_SECRET = new RegExp(
+  [
+    "gh" + "p_[A-Za-z0-9]{20,}",
+    "github_" + "pat_[A-Za-z0-9_]{20,}",
+    "gh" + "o_[A-Za-z0-9]{20,}",
+    "sk" + "-[A-Za-z0-9_-]{24,}",
+    "AK" + "IA[0-9A-Z]{16}",
+    "-----BEGIN (?:RSA |EC |OPENSSH )?PRI" + "VATE KEY-----",
+  ].join("|")
+);
 
 const CHECKS = [
   { name: "forbidden-brand", regex: FORBIDDEN_BRAND },
   { name: "forbidden-css-prefix", regex: FORBIDDEN_CSS_PREFIX },
   { name: "forbidden-plugin-ext", regex: FORBIDDEN_EXT },
   { name: "forbidden-external-cdn", regex: FORBIDDEN_CDN },
-  { name: "machine-local-path", regex: FORBIDDEN_LOCAL_PATH },
+  { name: "machine-local-path-mac", regex: FORBIDDEN_MAC_PATH },
+  { name: "machine-local-path-linux", regex: FORBIDDEN_LINUX_PATH },
+  { name: "machine-local-path-win", regex: FORBIDDEN_WIN_PATH },
+  { name: "secret-or-token", regex: FORBIDDEN_SECRET },
 ];
 
 const violations = [];
 let filesScanned = 0;
+
+function scanFile(full) {
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return;
+  filesScanned++;
+  const content = fs.readFileSync(full, "utf8");
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    for (const chk of CHECKS) {
+      if (chk.regex.test(lines[i])) {
+        violations.push({
+          file: full,
+          line: i + 1,
+          rule: chk.name,
+          sample: lines[i].trim().slice(0, 140),
+        });
+      }
+    }
+  }
+}
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return;
@@ -36,26 +71,15 @@ function walk(dir) {
     }
     const ext = path.extname(entry.name).toLowerCase();
     if (!TEXT_EXTS.has(ext) && entry.name !== "LICENSE") continue;
-    filesScanned++;
-    const content = fs.readFileSync(full, "utf8");
-    const lines = content.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      for (const chk of CHECKS) {
-        if (chk.regex.test(lines[i])) {
-          violations.push({
-            file: full,
-            line: i + 1,
-            rule: chk.name,
-            sample: lines[i].trim().slice(0, 140),
-          });
-        }
-      }
-    }
+    scanFile(full);
   }
 }
 
-for (const root of ROOTS_TO_SCAN) {
-  walk(root);
+for (const rootFile of ROOT_FILES_TO_SCAN) {
+  scanFile(rootFile);
+}
+for (const dir of DIRS_TO_SCAN) {
+  walk(dir);
 }
 
 // Verify all internal links inside dist/ resolve to real built files.
@@ -100,7 +124,7 @@ function checkLinks(dir) {
 
 checkLinks(distDir);
 
-// Check preserved root files exist in dist/
+// Check preserved root files & mirrored plugin icons exist in dist/
 const REQUIRED_DIST = [
   "index.html",
   "zh/index.html",
@@ -118,6 +142,9 @@ const REQUIRED_DIST = [
   "assets/nativeidea-islands-dark.png",
   "assets/nativeidea-islands-light.png",
   "assets/og-preview.png",
+  "assets/plugins/nativeidea-database.svg",
+  "assets/plugins/nativeidea-mybatisx.svg",
+  "assets/plugins/nativeidea-vim.svg",
   "pagefind/pagefind.js",
 ];
 
@@ -144,5 +171,5 @@ if (violations.length > 0 || brokenLinks.length > 0 || missingRequired.length > 
 }
 
 console.log(
-  `[check:redline] PASSED — scanned ${filesScanned} files (0 redline violations), verified ${linksChecked} internal links (0 broken), and confirmed all ${REQUIRED_DIST.length} required root/pagefind artifacts.`
+  `[check:redline] PASSED — scanned ${filesScanned} files (0 redline/secret/path violations), verified ${linksChecked} internal links (0 broken), and confirmed all ${REQUIRED_DIST.length} required root/plugin-icon/pagefind artifacts.`
 );

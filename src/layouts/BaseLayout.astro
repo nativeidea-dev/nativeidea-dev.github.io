@@ -45,7 +45,7 @@ const jsonLd = isHome
         price: "0",
         priceCurrency: "USD",
       },
-    })
+    }).replace(/</g, "\\u003c")
   : null;
 ---
 
@@ -155,20 +155,34 @@ const jsonLd = isHome
           });
         }
 
-        // Mobile drawer
+        // Mobile drawer (mutually exclusive with docs sidebar drawer)
         var openMenu = document.getElementById("mobile-menu-open");
         var closeMenu = document.getElementById("mobile-menu-close");
         var drawer = document.getElementById("mobile-drawer");
         var backdrop = document.getElementById("mobile-drawer-backdrop");
         function setDrawer(open) {
           if (!drawer || !backdrop) return;
+          if (open) {
+            var docsSidebar = document.getElementById("docs-sidebar");
+            var docsToggle = document.getElementById("docs-sidebar-toggle");
+            if (docsSidebar) docsSidebar.classList.remove("is-open");
+            if (docsToggle) docsToggle.setAttribute("aria-expanded", "false");
+          }
           drawer.classList.toggle("is-open", open);
           backdrop.classList.toggle("is-open", open);
           if (openMenu) openMenu.setAttribute("aria-expanded", open ? "true" : "false");
         }
         if (openMenu) openMenu.addEventListener("click", function () { setDrawer(true); });
         if (closeMenu) closeMenu.addEventListener("click", function () { setDrawer(false); });
-        if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
+        if (backdrop) {
+          backdrop.addEventListener("click", function () {
+            setDrawer(false);
+            var docsSidebar = document.getElementById("docs-sidebar");
+            var docsToggle = document.getElementById("docs-sidebar-toggle");
+            if (docsSidebar) docsSidebar.classList.remove("is-open");
+            if (docsToggle) docsToggle.setAttribute("aria-expanded", "false");
+          });
+        }
 
         // Copy buttons (Homebrew, SHA-256, code snippets)
         document.addEventListener("click", function (e) {

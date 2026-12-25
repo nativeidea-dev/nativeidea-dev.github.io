@@ -217,13 +217,14 @@ const headings: Heading[] = releases.map((r) => ({
 
   <div>
     {releases.map((r) => (
-      <section class="ni-update" id={r.id}>
+      <section class="ni-update" aria-labelledby={r.id}>
         <div class="ni-update-meta">
-          <a href={`#${r.id}`} class="ni-update-badge">{r.version}</a>
+          <h2 id={r.id} class="ni-update-badge-heading">
+            <a href={`#${r.id}`} class="ni-update-badge">{r.version}</a>
+          </h2>
           <span class="ni-update-date">{r.date}</span>
         </div>
         <div class="ni-update-body">
-          <h2 id={`${r.id}-heading`} style="display:none;">{r.version}</h2>
           <p>{isZh ? r.summaryZh : r.summaryEn}</p>
           {r.sections.map((sec) => (
             <>

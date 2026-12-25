@@ -69,6 +69,41 @@ const pluginSearchItems = REGISTRY.plugins.map((p) => ({
     let currentItems = [];
     let debounceTimer = null;
 
+    function isSafeInternalUrl(url) {
+      return typeof url === "string" && url.startsWith("/") && !url.startsWith("//");
+    }
+
+    function decodeEntities(str) {
+      return String(str)
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+    }
+
+    // Safely render Pagefind excerpt allowing ONLY <mark>...</mark> DOM nodes (zero innerHTML).
+    function appendSafeExcerpt(container, rawExcerpt) {
+      const text = String(rawExcerpt || "");
+      const tokenRe = /<mark>([\s\S]*?)<\/mark>/gi;
+      let lastIdx = 0;
+      let m;
+      while ((m = tokenRe.exec(text)) !== null) {
+        if (m.index > lastIdx) {
+          const plain = text.slice(lastIdx, m.index).replace(/<[^>]*>/g, "");
+          container.appendChild(document.createTextNode(decodeEntities(plain)));
+        }
+        const markEl = document.createElement("mark");
+        markEl.textContent = decodeEntities(m[1].replace(/<[^>]*>/g, ""));
+        container.appendChild(markEl);
+        lastIdx = tokenRe.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        const rest = text.slice(lastIdx).replace(/<[^>]*>/g, "");
+        container.appendChild(document.createTextNode(decodeEntities(rest)));
+      }
+    }
+
     function loadPagefind() {
       if (!pagefindPromise) {
         pagefindPromise = import("/pagefind/pagefind.js")
@@ -106,43 +141,63 @@ const pluginSearchItems = REGISTRY.plugins.map((p) => ({
       return isZh ? "指南" : "Guides";
     }
 
+    function renderEmpty(msg) {
+      resultsEl.replaceChildren();
+      const div = document.createElement("div");
+      div.className = "ni-search-empty";
+      div.textContent = msg;
+      resultsEl.appendChild(div);
+    }
+
     function render(items, query) {
-      currentItems = items;
-      selectedIndex = items.length > 0 ? 0 : -1;
+      const safeItems = items.filter((item) => isSafeInternalUrl(item.url));
+      currentItems = safeItems;
+      selectedIndex = safeItems.length > 0 ? 0 : -1;
       if (!query.trim()) {
-        resultsEl.innerHTML = `<div class="ni-search-empty">${
+        renderEmpty(
           isZh
             ? "输入关键词开始搜索（例如：Services、端点、数据库、Go）"
             : "Type to search (e.g., Services, Endpoints, Database, Go)"
-        }</div>`;
+        );
         return;
       }
-      if (items.length === 0) {
-        resultsEl.innerHTML = `<div class="ni-search-empty">${
-          isZh ? `未找到与 “${escapeHtml(query)}” 匹配的内容` : `No results for “${escapeHtml(query)}”`
-        }</div>`;
+      if (safeItems.length === 0) {
+        renderEmpty(isZh ? `未找到与 “${query}” 匹配的内容` : `No results for “${query}”`);
         return;
       }
-      resultsEl.innerHTML = items
-        .map(
-          (item, i) => `
-          <a class="ni-search-item${i === 0 ? " is-selected" : ""}" href="${item.url}" data-idx="${i}" role="option">
-            <div class="ni-search-item-head">
-              <span class="ni-search-badge">${escapeHtml(item.badge)}</span>
-              <span class="ni-search-item-title">${escapeHtml(item.title)}</span>
-            </div>
-            <div class="ni-search-item-excerpt">${item.excerptHtml}</div>
-          </a>`
-        )
-        .join("");
-    }
+      resultsEl.replaceChildren();
+      safeItems.forEach((item, i) => {
+        const a = document.createElement("a");
+        a.className = i === 0 ? "ni-search-item is-selected" : "ni-search-item";
+        a.setAttribute("href", item.url);
+        a.setAttribute("data-idx", String(i));
+        a.setAttribute("role", "option");
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        const head = document.createElement("div");
+        head.className = "ni-search-item-head";
+
+        const badge = document.createElement("span");
+        badge.className = "ni-search-badge";
+        badge.textContent = item.badge;
+        head.appendChild(badge);
+
+        const title = document.createElement("span");
+        title.className = "ni-search-item-title";
+        title.textContent = item.title;
+        head.appendChild(title);
+
+        const excerpt = document.createElement("div");
+        excerpt.className = "ni-search-item-excerpt";
+        if (item.isPlain) {
+          excerpt.textContent = item.excerpt;
+        } else {
+          appendSafeExcerpt(excerpt, item.excerpt);
+        }
+
+        a.appendChild(head);
+        a.appendChild(excerpt);
+        resultsEl.appendChild(a);
+      });
     }
 
     function updateSelection() {
@@ -166,7 +221,8 @@ const pluginSearchItems = REGISTRY.plugins.map((p) => ({
           url: p.href,
           badge: isZh ? "插件" : "Plugin",
           title: `${p.name} v${p.version}`,
-          excerptHtml: escapeHtml(p.desc.slice(0, 140)),
+          excerpt: p.desc.slice(0, 140),
+          isPlain: true,
         }));
 
       let docHits = [];
@@ -181,14 +237,15 @@ const pluginSearchItems = REGISTRY.plugins.map((p) => ({
           url: d.url,
           badge: sectionFromUrl(d.url),
           title: (d.meta && d.meta.title) || d.url,
-          excerptHtml: d.excerpt || "",
+          excerpt: d.excerpt || "",
+          isPlain: false,
         }));
       }
 
       const seen = new Set();
       const merged = [];
       for (const item of [...matchedPlugins, ...docHits]) {
-        if (seen.has(item.url)) continue;
+        if (!isSafeInternalUrl(item.url) || seen.has(item.url)) continue;
         seen.add(item.url);
         merged.push(item);
       }
@@ -228,8 +285,11 @@ const pluginSearchItems = REGISTRY.plugins.map((p) => ({
         selectedIndex = (selectedIndex - 1 + currentItems.length) % currentItems.length;
         updateSelection();
       } else if (e.key === "Enter" && selectedIndex >= 0 && currentItems[selectedIndex]) {
-        e.preventDefault();
-        window.location.href = currentItems[selectedIndex].url;
+        const dest = currentItems[selectedIndex].url;
+        if (isSafeInternalUrl(dest)) {
+          e.preventDefault();
+          window.location.href = dest;
+        }
       }
     });
   })();

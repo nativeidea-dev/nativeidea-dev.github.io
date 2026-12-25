@@ -10,12 +10,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages-deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -34,7 +32,7 @@ jobs:
         run: npm ci
 
       - name: Fetch live Plugin Marketplace registry
-        run: npm run fetch:plugins
+        run: ${{ github.event_name == 'pull_request' && 'npm run fetch:plugins' || 'node scripts/fetch-plugins.mjs --strict' }}
 
       - name: Build static site and Pagefind index
         run: npm run build
@@ -51,10 +49,13 @@ jobs:
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
