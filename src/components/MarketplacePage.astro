@@ -1,0 +1,452 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localizePath, type Locale } from "../data/navigation";
+import { RELEASE } from "../data/release";
+import { REGISTRY, formatBytes, getCategoryLabel, getLatestVersion } from "../data/plugins";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === "zh";
+const pathname = localizePath("/plugins/", lang);
+
+const title = isZh ? "插件市场 — NativeIDEA" : "Plugin Marketplace — NativeIDEA";
+const description = isZh
+  ? "浏览 NativeIDEA 官方与社区原生插件：Database、MybatisX、NativeVim 等，基于 nativeext v1 C-ABI 与 Ed25519 签名分发。"
+  : "Browse official and community native plugins for NativeIDEA: Database, MybatisX, NativeVim, and more — Ed25519-signed over nativeext v1 C-ABI.";
+
+const plugins = REGISTRY.plugins;
+const publishers = REGISTRY.publishers || {};
+const publisherCount = Object.keys(publishers).length;
+
+const catCounts = new Map<string, number>();
+for (const p of plugins) {
+  const c = (p.category || "tools").toLowerCase();
+  catCounts.set(c, (catCounts.get(c) || 0) + 1);
+}
+const categories = Array.from(catCounts.entries());
+
+const clientPlugins = plugins.map((p) => {
+  const latest = getLatestVersion(p);
+  const pub = publishers[p.publisher];
+  return {
+    id: p.id,
+    name: p.name,
+    publisher: p.publisher_name || pub?.name || p.publisher,
+    official: Boolean(pub?.official),
+    category: (p.category || "tools").toLowerCase(),
+    categoryLabel: getCategoryLabel(p.category || "tools", lang),
+    description: (isZh && p.description_locales?.["zh-Hans"]) || p.description,
+    iconUrl: p.icon_url || "",
+    homepage: p.homepage || p.repository || "",
+    repository: p.repository || "",
+    featured: Boolean(p.featured),
+    permissions: p.permissions || [],
+    contributions: p.contributions || [],
+    version: latest?.version || "0.1.0",
+    minIdeVersion: latest?.min_ide_version || "0.1.0",
+    releaseNotes: latest?.release_notes || "",
+    artifacts: Object.entries(latest?.artifacts || {}).map(([target, info]) => ({
+      target,
+      url: info.url,
+      sha256: info.sha256,
+      sizeLabel: formatBytes(info.size),
+    })),
+  };
+});
+---
+
+<BaseLayout title={title} description={description} lang={lang} pathname={pathname}>
+  <main class="ni-mk" data-pagefind-body>
+    <section class="ni-mk-hero">
+      <div class="ni-hero-glow" aria-hidden="true"></div>
+      <div class="ni-grid-bg" aria-hidden="true"></div>
+      <div class="ni-wrap">
+        <div class="ni-eyebrow">{isZh ? "插件市场" : "PLUGIN MARKETPLACE"}</div>
+        <h1 class="ni-mk-title" data-pagefind-meta="title">
+          {isZh ? "NativeIDEA 原生插件市场" : "Native Plugin Marketplace"}
+        </h1>
+        <p class="ni-sub">
+          {isZh
+            ? "由官方与社区开发者构建的编译型原生插件，基于 NSGo nativeext v1 C-ABI 进程内加载，全量经过 Ed25519 签名验证，可在 IDE 内设置 › 插件一键安装。"
+            : "Compiled native desktop plugins running in-process over NSGo's nativeext v1 C-ABI, verified with Ed25519 signatures and installable directly inside Settings › Plugins."}
+        </p>
+
+        <div class="ni-mk-metrics">
+          <div>
+            <strong>{plugins.length}</strong>
+            <span>{isZh ? "已上架插件" : "Published Plugins"}</span>
+          </div>
+          <div>
+            <strong>{publisherCount}</strong>
+            <span>{isZh ? "认证发布者" : "Verified Publishers"}</span>
+          </div>
+          <div>
+            <strong>6</strong>
+            <span>{isZh ? "桌面目标架构" : "Desktop Targets"}</span>
+          </div>
+          <div>
+            <strong>{RELEASE.pluginSdkVersion}</strong>
+            <span>{isZh ? "最新插件 SDK" : "Plugin SDK"}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ni-wrap">
+      <div class="ni-mk-toolbar">
+        <label class="ni-mk-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="mk-search-input"
+            type="search"
+            placeholder={isZh ? "搜索插件名称、ID 或功能（如 Database、MybatisX、Vim）..." : "Search plugins by name, ID, or feature (e.g., Database, MybatisX, Vim)..."}
+            aria-label={isZh ? "搜索插件" : "Search plugins"}
+          />
+        </label>
+
+        <div class="ni-mk-sort" role="group" aria-label={isZh ? "排序方式" : "Sort plugins"}>
+          <button type="button" class="is-on" data-mk-sort="featured">
+            {isZh ? "推荐" : "Featured"}
+          </button>
+          <button type="button" data-mk-sort="name">
+            {isZh ? "名称 A–Z" : "A–Z"}
+          </button>
+        </div>
+      </div>
+
+      <div class="ni-mk-chips" role="group" aria-label={isZh ? "分类筛选" : "Filter by category"}>
+        <button type="button" class="is-on" data-mk-cat="all">
+          <span>{isZh ? "全部" : "All"}</span>
+          <em>{plugins.length}</em>
+        </button>
+        {categories.map(([cat, count]) => (
+          <button type="button" data-mk-cat={cat}>
+            <span>{getCategoryLabel(cat, lang)}</span>
+            <em>{count}</em>
+          </button>
+        ))}
+      </div>
+
+      <div class="ni-mk-grid" id="mk-grid">
+        {clientPlugins.map((p) => (
+          <button
+            type="button"
+            class="ni-mk-card"
+            data-plugin-card={p.id}
+            data-cat={p.category}
+            data-name={p.name.toLowerCase()}
+            data-featured={p.featured ? "1" : "0"}
+            data-search={`${p.id} ${p.name} ${p.publisher} ${p.description} ${p.categoryLabel}`.toLowerCase()}
+          >
+            <div class="ni-mk-card-head">
+              <span class="ni-mk-icon">
+                {p.iconUrl ? (
+                  <img
+                    src={p.iconUrl}
+                    alt=""
+                    loading="lazy"
+                    onerror={`this.replaceWith(Object.assign(document.createElement('span'),{textContent:${JSON.stringify(p.name.slice(0, 1))}}))`}
+                  />
+                ) : (
+                  <span>{p.name.slice(0, 1)}</span>
+                )}
+              </span>
+              <div class="ni-mk-card-title">
+                <h3>{p.name}</h3>
+                <span>
+                  {p.publisher}
+                  {p.official && <span class="ni-verified-pill">{isZh ? "官方认证" : "Official"}</span>}
+                </span>
+              </div>
+            </div>
+            <p>{p.description}</p>
+            <div class="ni-mk-card-foot">
+              <span class="ni-mk-tag">{p.categoryLabel}</span>
+              <span>IDE ≥ {p.minIdeVersion}</span>
+              <span class="ni-mk-ver">v{p.version}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <p class="ni-mk-empty" id="mk-empty">
+        {isZh ? "没有找到匹配的插件，请尝试其他关键词。" : "No matching plugins found. Try another search term."}
+      </p>
+
+      <section class="ni-mk-build">
+        <div>
+          <div class="ni-eyebrow">NATIVEEXT V1 C-ABI</div>
+          <h2 class="ni-h2">
+            {isZh ? "用纯 Go 构建你自己的原生插件。" : "Build your own native plugin in Go."}
+          </h2>
+          <p class="ni-sub">
+            {isZh
+              ? `使用 nativeidea-plugin-sdk ${RELEASE.pluginSdkVersion} 接入动作、虚拟化 DataTable、富 UI 视图、虚拟文档、系统钥匙串与 SSH 隧道，签名后即可通过 PR 发布至社区注册表。`
+              : `Use nativeidea-plugin-sdk ${RELEASE.pluginSdkVersion} to contribute actions, virtualized DataTables, rich NSGo views, virtual documents, OS Keychain secrets, and SSH tunnels.`}
+          </p>
+          <div class="ni-mk-build-actions">
+            <a class="ni-btn ni-btn-primary" href={localizePath("/plugins/quickstart/", lang)}>
+              {isZh ? "插件快速开始" : "Plugin Quickstart"}
+            </a>
+            <a class="ni-btn ni-btn-ghost" href={localizePath("/plugins/publishing/marketplace/", lang)}>
+              {isZh ? "发布到插件市场" : "Publish to Registry"}
+            </a>
+          </div>
+        </div>
+
+        <div class="ni-mk-term" aria-hidden="true">
+          <div class="ni-mk-term-bar">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="ni-mk-term-body">
+            <div><span class="dim">$</span> go get github.com/nativeidea-dev/nativeidea-plugin-sdk@{RELEASE.pluginSdkVersion}</div>
+            <div><span class="dim">$</span> CGO_ENABLED=1 go build -buildmode=c-shared -o lib/libhello.dylib .</div>
+            <div><span class="dim">$</span> nativeidea-plugin sign --key publisher.key --target macos_arm64 ./stage</div>
+            <div><b>✓</b> Signed acme.hello v1.0.0 (Ed25519 + SHA-256)</div>
+            <div><span class="dim">→</span> acme.hello-1.0.0-macos_arm64.niplugin</div>
+          </div>
+        </div>
+      </section>
+
+      <p class="ni-mk-note">
+        {isZh ? (
+          <>
+            数据实时同步自静态注册表{" "}
+            <a href="https://github.com/nativeidea-dev/nativeidea-plugins" target="_blank" rel="noopener noreferrer" style="color:var(--ni-accent-light);">
+              nativeidea-dev/nativeidea-plugins/index.json
+            </a>
+            。
+          </>
+        ) : (
+          <>
+            Synced directly from the open static registry{" "}
+            <a href="https://github.com/nativeidea-dev/nativeidea-plugins" target="_blank" rel="noopener noreferrer" style="color:var(--ni-accent-light);">
+              nativeidea-dev/nativeidea-plugins/index.json
+            </a>
+            .
+          </>
+        )}
+      </p>
+    </div>
+
+    <!-- Accessible Plugin Detail Modal Dialog -->
+    <div class="ni-mk-overlay" id="mk-modal-overlay" aria-hidden="true">
+      <div class="ni-mk-dialog" role="dialog" aria-modal="true" aria-labelledby="mk-modal-name" id="mk-modal-dialog">
+        <button type="button" class="ni-mk-close" id="mk-modal-close" aria-label={isZh ? "关闭详情" : "Close details"}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="ni-mk-card-head">
+          <span class="ni-mk-icon" id="mk-modal-icon"></span>
+          <div class="ni-mk-card-title">
+            <h3 id="mk-modal-name"></h3>
+            <span id="mk-modal-pub"></span>
+          </div>
+        </div>
+
+        <p class="ni-mk-dialog-desc" id="mk-modal-desc"></p>
+
+        <dl class="ni-mk-facts">
+          <div>
+            <dt>{isZh ? "插件 ID" : "Plugin ID"}</dt>
+            <dd><code id="mk-modal-id"></code></dd>
+          </div>
+          <div>
+            <dt>{isZh ? "最新版本 / 最低 IDE" : "Version / Min IDE"}</dt>
+            <dd id="mk-modal-ver"></dd>
+          </div>
+          <div>
+            <dt>{isZh ? "声明权限" : "Permissions"}</dt>
+            <dd id="mk-modal-perms"></dd>
+          </div>
+          <div>
+            <dt>{isZh ? "扩展贡献点" : "Contributions"}</dt>
+            <dd id="mk-modal-contribs"></dd>
+          </div>
+        </dl>
+
+        <div class="ni-mk-install" id="mk-modal-install"></div>
+
+        <details class="ni-mk-artifacts">
+          <summary>{isZh ? "查看全部 6 端 .niplugin 离线包与 SHA-256 校验" : "Direct .niplugin Downloads & SHA-256 (All 6 Targets)"}</summary>
+          <div class="ni-mk-art-list" id="mk-modal-artifacts"></div>
+        </details>
+
+        <div class="ni-mk-dialog-actions">
+          <a id="mk-modal-homepage" class="ni-btn ni-btn-ghost" href="#" target="_blank" rel="noopener noreferrer" style="height:38px;font-size:13.5px;">
+            {isZh ? "查看源码与文档 ↗" : "View Source & Docs ↗"}
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script is:inline define:vars={{ clientPlugins, isZh }}>
+    (function () {
+      const searchInput = document.getElementById("mk-search-input");
+      const grid = document.getElementById("mk-grid");
+      const emptyEl = document.getElementById("mk-empty");
+      const sortBtns = document.querySelectorAll("[data-mk-sort]");
+      const catBtns = document.querySelectorAll("[data-mk-cat]");
+      const overlay = document.getElementById("mk-modal-overlay");
+      const closeBtn = document.getElementById("mk-modal-close");
+
+      if (!grid || !overlay) return;
+
+      const byId = new Map(clientPlugins.map((p) => [p.id, p]));
+      let activeCat = "all";
+      let activeSort = "featured";
+      let query = "";
+
+      function applyFilters() {
+        const cards = Array.from(grid.querySelectorAll("[data-plugin-card]"));
+        const q = query.trim().toLowerCase();
+        let visible = 0;
+
+        cards.sort((a, b) => {
+          if (activeSort === "name") {
+            return (a.dataset.name || "").localeCompare(b.dataset.name || "");
+          }
+          const fa = Number(a.dataset.featured || 0);
+          const fb = Number(b.dataset.featured || 0);
+          if (fa !== fb) return fb - fa;
+          return (a.dataset.name || "").localeCompare(b.dataset.name || "");
+        });
+
+        for (const card of cards) {
+          grid.appendChild(card);
+          const matchCat = activeCat === "all" || card.dataset.cat === activeCat;
+          const matchQ = !q || (card.dataset.search || "").includes(q);
+          const show = matchCat && matchQ;
+          card.style.display = show ? "flex" : "none";
+          if (show) visible++;
+        }
+
+        if (emptyEl) emptyEl.style.display = visible === 0 ? "block" : "none";
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          query = searchInput.value;
+          applyFilters();
+        });
+      }
+
+      sortBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSort = btn.getAttribute("data-mk-sort") || "featured";
+          sortBtns.forEach((b) => b.classList.toggle("is-on", b === btn));
+          applyFilters();
+        });
+      });
+
+      catBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.getAttribute("data-mk-cat") || "all";
+          catBtns.forEach((b) => b.classList.toggle("is-on", b === btn));
+          applyFilters();
+        });
+      });
+
+      function openPlugin(id) {
+        const p = byId.get(id);
+        if (!p) return;
+        const iconEl = document.getElementById("mk-modal-icon");
+        const nameEl = document.getElementById("mk-modal-name");
+        const pubEl = document.getElementById("mk-modal-pub");
+        const descEl = document.getElementById("mk-modal-desc");
+        const idEl = document.getElementById("mk-modal-id");
+        const verEl = document.getElementById("mk-modal-ver");
+        const permsEl = document.getElementById("mk-modal-perms");
+        const contribsEl = document.getElementById("mk-modal-contribs");
+        const installEl = document.getElementById("mk-modal-install");
+        const artEl = document.getElementById("mk-modal-artifacts");
+        const homeEl = document.getElementById("mk-modal-homepage");
+
+        if (iconEl) {
+          iconEl.innerHTML = "";
+          if (p.iconUrl) {
+            const img = document.createElement("img");
+            img.src = p.iconUrl;
+            img.alt = "";
+            img.onerror = () => {
+              iconEl.innerHTML = `<span>${p.name.slice(0, 1)}</span>`;
+            };
+            iconEl.appendChild(img);
+          } else {
+            iconEl.innerHTML = `<span>${p.name.slice(0, 1)}</span>`;
+          }
+        }
+        if (nameEl) nameEl.textContent = p.name;
+        if (pubEl) {
+          pubEl.innerHTML = p.official
+            ? `${p.publisher} <span class="ni-verified-pill">${isZh ? "官方认证" : "Official"}</span>`
+            : p.publisher;
+        }
+        if (descEl) descEl.textContent = p.description;
+        if (idEl) idEl.textContent = p.id;
+        if (verEl) verEl.textContent = `v${p.version} · NativeIDEA ≥ ${p.minIdeVersion}`;
+        if (permsEl) permsEl.textContent = p.permissions.length ? p.permissions.join(", ") : "—";
+        if (contribsEl) contribsEl.textContent = p.contributions.length ? p.contributions.join(", ") : "—";
+        if (installEl) {
+          installEl.innerHTML = isZh
+            ? `在 NativeIDEA 中打开 <b>设置 › 插件 › 插件市场</b>，搜索 <b>${p.name}</b> 即可一键下载并自动完成 Ed25519 签名验证与安装。`
+            : `Open <b>Settings › Plugins › Marketplace</b> in NativeIDEA and search for <b>${p.name}</b> to install with automatic Ed25519 signature verification.`;
+        }
+        if (artEl) {
+          artEl.innerHTML = p.artifacts
+            .map(
+              (a) => `
+              <div class="ni-mk-art-row">
+                <a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.target}</a>
+                <div class="ni-mk-art-meta">
+                  <span>${a.sizeLabel}</span>
+                  <button type="button" class="ni-copy-mini" data-copy="${a.sha256}" data-default="SHA-256" data-copied="${isZh ? "已复制" : "Copied!"}">SHA-256</button>
+                </div>
+              </div>`
+            )
+            .join("");
+        }
+        if (homeEl) {
+          homeEl.href = p.homepage || p.repository || "https://github.com/nativeidea-dev/nativeidea-official-plugins";
+        }
+
+        overlay.classList.add("is-open");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        overlay.classList.remove("is-open");
+        overlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      grid.addEventListener("click", (e) => {
+        const card = e.target && e.target.closest ? e.target.closest("[data-plugin-card]") : null;
+        if (card) openPlugin(card.getAttribute("data-plugin-card"));
+      });
+      if (closeBtn) closeBtn.addEventListener("click", closeModal);
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overlay.classList.contains("is-open")) closeModal();
+      });
+
+      // Support ?plugin=<id> deep linking from homepage or search
+      const initial = new URLSearchParams(window.location.search).get("plugin");
+      if (initial && byId.has(initial)) {
+        openPlugin(initial);
+      }
+    })();
+  </script>
+</BaseLayout>

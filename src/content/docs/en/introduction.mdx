@@ -1,0 +1,47 @@
+---
+title: Introduction
+description: NativeIDEA is a fast, low-memory, cross-platform native desktop IDE built in pure Go with NSGo — zero Electron, zero WebView, and zero JVM.
+eyebrow: Get Started
+section: guides
+---
+import Callout from "../../../components/mdx/Callout.astro";
+import Card from "../../../components/mdx/Card.astro";
+import CardGroup from "../../../components/mdx/CardGroup.astro";
+
+NativeIDEA is built for developers who love the IntelliJ IDEA workflow — Search Everywhere, Find Action, dockable Islands tool windows, intentions, and keyboard-first navigation — in a compact, single-binary native application written in pure Go (`CGO_ENABLED=0`) with [NSGo](https://github.com/nsgo-dev/nsgo).
+
+## Why NativeIDEA
+
+- **Truly Native & Lightweight**: Renders directly using OS-native controls via NSGo with an in-process Go backend. No Chromium/Electron process tree, no WebView, and no JVM heap overhead.
+- **Sub-400 ms Cold Startup**: Published macOS `arm64` bundles start in **383.7 ms** (Welcome) and **390.9 ms** on a 532k-LOC Go repository, with **76 MB – 153 MB** physical host memory footprint and **1.39 ms** multi-project tab switching (`75.4×` faster in `v0.1.5`).
+- **60+ Languages Built In**: Ships with **100 file types**, **64 bundled Tree-sitter grammars**, **73 managed LSP servers**, and **12 DAP debuggers** with one-click toolchain installation.
+- **Full Workbench in One Window**: Services & Spring Boot Actuator, multi-protocol Endpoints (`HTTP`, `WebSocket`, `GraphQL`, `gRPC`, `OpenAPI`), Git three-way merge & net-diff Push review, integrated PTY terminal, SSH/Dev Container/WSL remote development, and Ed25519-signed native plugins.
+
+<Callout type="tip" title="What's New in v0.1.5">
+  NativeIDEA `v0.1.5` delivers major overhauls for the **Services** and **Endpoints** tool windows, cuts multi-project tab switching latency from `104.82 ms` to `1.39 ms`, adds persisted main-window bounds across restarts/updates, hardens managed LSP/DAP downloads, and improves Push Commits net diffs across merge commits.
+</Callout>
+
+## Official Native Plugins
+
+Extend NativeIDEA in-process over NSGo's versioned `nativeext` v1 C-ABI with Ed25519 signature verification:
+
+- **Database (`nativeidea.database`)**: Pure-Go PostgreSQL, MySQL/MariaDB, SQLite, and Redis explorer, SQL/Redis query console, virtualized Data Grid, OS Keychain secrets, SSH tunnels, and MybatisX integration.
+- **MybatisX (`nativeidea.mybatisx`)**: Bidirectional Java/Kotlin Mapper ↔ XML navigation, SmartJPA completion & SQL generation, real-time SQL log restoration with Database Console handoff, and offline DDL/Entity codegen.
+- **NativeVim (`nativeidea.vim`)**: Official IdeaVim-style modal editing plugin across all 6 desktop targets.
+
+## Next Steps
+
+<CardGroup>
+  <Card title="Install & Download (v0.1.5)" href="/guide/install/">
+    Install on macOS via Homebrew Cask or download prebuilt binaries for macOS, Windows, and Linux.
+  </Card>
+  <Card title="Quickstart" href="/guide/quickstart/">
+    Open a project, navigate with Double Shift, install managed language servers, and debug in minutes.
+  </Card>
+  <Card title="Services & Endpoints (v0.1.5)" href="/guide/services/">
+    Explore Spring Boot Actuator tabs, Canvas perf monitoring, Docker/Compose, and multi-protocol Endpoints.
+  </Card>
+  <Card title="Benchmarks & Comparison" href="/reference/benchmarks/">
+    Review verified Apple M3 Pro startup/memory measurements and side-by-side comparison with IntelliJ IDEA.
+  </Card>
+</CardGroup>

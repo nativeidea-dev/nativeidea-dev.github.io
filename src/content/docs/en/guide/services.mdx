@@ -1,0 +1,40 @@
+---
+title: Services & Docker
+description: Manage Spring Boot apps, Actuator health/beans/mappings, Docker & Compose, persistent Tomcat, HTTP requests, and native Canvas performance charts in the upgraded v0.1.5 Services tool window.
+eyebrow: Tools · Upgraded in v0.1.5
+section: guides
+---
+import Callout from "../../../../components/mdx/Callout.astro";
+
+The **Services** tool window was overhauled in **NativeIDEA `v0.1.5`** into a unified operations hub for local run configurations, Spring Boot microservices, Docker/Compose stacks, persistent Tomcat servers, and HTTP Client executions.
+
+## Unified Two-Pane Architecture
+
+- **Left Service Tree & Toolbar**: Groups services by type (Spring Boot, Docker, Docker Compose, Tomcat, HTTP Requests, custom Run Configurations) with start, debug, stop, restart, filter, and group-dashboard controls.
+- **Grouped Dashboard**: Select any group node to see a live overview table of running services, bound ports, PIDs, uptime, and quick actions.
+- **Right-Side Vertical Console Toolbar**: Includes clickable stack-trace navigation, scroll-to-end, soft-wrap, clear console, PID inspection, on-demand **Thread Dump**, and graceful shutdown.
+
+## Spring Boot Routing & Live Actuator Tabs
+
+Spring Boot applications automatically route into the **Spring Boot** node in Services. When Actuator is enabled on the running app, NativeIDEA exposes four real-time tabs directly inside the Services pane:
+
+| Actuator Tab | What You Can Inspect |
+| --- | --- |
+| **Beans** | Live Spring application context beans, scopes, dependencies, and bean-definition navigation. |
+| **Health** | Overall application status and per-component health indicator details (DB, disk, Redis, custom indicators). |
+| **Mappings** | Live request handler mappings linked straight to source methods and the [Endpoints](/guide/endpoints/) tool window. |
+| **Environment** | Active Spring profiles, property sources, and resolved configuration values. |
+
+## Native Canvas Performance Monitor Drawer
+
+Toggle the collapsible right-side **Performance Monitor** drawer to inspect real-time CPU and memory graphs drawn natively with NSGo's vector Canvas — zero embedded web charts or extra browser processes.
+
+## Docker, Compose, Tomcat & HTTP Requests
+
+- **Docker & Docker Compose**: Inspect local containers, services, logs, and container lifecycles using the local Docker daemon (remote daemon URLs are rejected for safety unless explicitly configured).
+- **Persistent Tomcat**: Configure local Tomcat run configurations with deployment artifacts and persistent server state across restarts.
+- **HTTP Requests**: Every `.http` / `.rest` execution appears under Services with response headers, body viewer, search, and project-scoped history.
+
+<Callout type="tip" title="ExpUI Dark & Light Icons">
+  Services ships with a full set of ExpUI dark/light vector icons so Spring Boot, Docker, Compose, Tomcat, HTTP, and run status badges stay crisp in both Islands Dark and Islands Light themes.
+</Callout>

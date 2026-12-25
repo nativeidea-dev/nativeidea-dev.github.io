@@ -1,0 +1,191 @@
+---
+import "../styles/tokens.css";
+import "../styles/global.css";
+import "../styles/landing.css";
+import "../styles/marketplace.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SearchModal from "../components/SearchModal.astro";
+import { switchLocalePath, type Locale } from "../data/navigation";
+import { RELEASE } from "../data/release";
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Locale;
+  pathname: string;
+  showFooter?: boolean;
+  isHome?: boolean;
+}
+
+const { title, description, lang, pathname, showFooter = true, isHome = false } = Astro.props;
+const isZh = lang === "zh";
+const htmlLang = isZh ? "zh-Hans" : "en";
+const canonicalUrl = new URL(pathname, RELEASE.siteUrl).toString();
+const enUrl = new URL(switchLocalePath(pathname, "en"), RELEASE.siteUrl).toString();
+const zhUrl = new URL(switchLocalePath(pathname, "zh"), RELEASE.siteUrl).toString();
+const ogImage = `${RELEASE.siteUrl}/assets/og-preview.png`;
+
+const jsonLd = isHome
+  ? JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "NativeIDEA",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "macOS, Windows, Linux",
+      softwareVersion: RELEASE.version,
+      inLanguage: htmlLang,
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      url: canonicalUrl,
+      downloadUrl: RELEASE.releasesUrl,
+      screenshot: `${RELEASE.siteUrl}/assets/nativeidea-islands-dark.png`,
+      description,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    })
+  : null;
+---
+
+<!doctype html>
+<html lang={htmlLang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="zh-Hans" href={zhUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NativeIDEA" />
+    <meta property="og:locale" content={isZh ? "zh_CN" : "en_US"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline>
+      (function () {
+        var q = new URLSearchParams(location.search).get("theme");
+        var s;
+        try {
+          s = localStorage.getItem("nativeidea-theme");
+        } catch (_) {}
+        var t =
+          q === "dark" || q === "light"
+            ? q
+            : s === "dark" || s === "light"
+              ? s
+              : matchMedia && matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body>
+    <Header lang={lang} pathname={pathname} />
+    <slot />
+    {showFooter && <Footer lang={lang} pathname={pathname} />}
+    <SearchModal lang={lang} />
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+
+        function syncHeroShot(theme) {
+          var shot = document.getElementById("hero-screenshot");
+          var darkTab = document.getElementById("shot-tab-dark");
+          var lightTab = document.getElementById("shot-tab-light");
+          if (shot) {
+            var nextSrc = theme === "light" ? shot.getAttribute("data-light-src") : shot.getAttribute("data-dark-src");
+            if (nextSrc && shot.getAttribute("src") !== nextSrc) shot.setAttribute("src", nextSrc);
+          }
+          if (darkTab) darkTab.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+          if (lightTab) lightTab.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+        }
+
+        function setTheme(theme, persist) {
+          root.setAttribute("data-theme", theme);
+          syncHeroShot(theme);
+          if (persist) {
+            try {
+              localStorage.setItem("nativeidea-theme", theme);
+            } catch (_) {}
+          }
+        }
+
+        syncHeroShot(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var cur = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+            setTheme(cur === "dark" ? "light" : "dark", true);
+          });
+        });
+
+        var darkTab = document.getElementById("shot-tab-dark");
+        var lightTab = document.getElementById("shot-tab-light");
+        if (darkTab) darkTab.addEventListener("click", function () { syncHeroShot("dark"); });
+        if (lightTab) lightTab.addEventListener("click", function () { syncHeroShot("light"); });
+
+        // Locale dropdown toggle
+        var locBtn = document.getElementById("locale-toggle");
+        var locMenu = document.getElementById("locale-menu");
+        if (locBtn && locMenu) {
+          locBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var open = locMenu.classList.toggle("is-open");
+            locBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+          document.addEventListener("click", function () {
+            locMenu.classList.remove("is-open");
+            locBtn.setAttribute("aria-expanded", "false");
+          });
+        }
+
+        // Mobile drawer
+        var openMenu = document.getElementById("mobile-menu-open");
+        var closeMenu = document.getElementById("mobile-menu-close");
+        var drawer = document.getElementById("mobile-drawer");
+        var backdrop = document.getElementById("mobile-drawer-backdrop");
+        function setDrawer(open) {
+          if (!drawer || !backdrop) return;
+          drawer.classList.toggle("is-open", open);
+          backdrop.classList.toggle("is-open", open);
+          if (openMenu) openMenu.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        if (openMenu) openMenu.addEventListener("click", function () { setDrawer(true); });
+        if (closeMenu) closeMenu.addEventListener("click", function () { setDrawer(false); });
+        if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
+
+        // Copy buttons (Homebrew, SHA-256, code snippets)
+        document.addEventListener("click", function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+          if (!btn) return;
+          var text = btn.getAttribute("data-copy") || "";
+          var def = btn.getAttribute("data-default") || btn.textContent;
+          var okLabel = btn.getAttribute("data-copied") || "Copied!";
+          var done = function () {
+            btn.textContent = okLabel;
+            window.setTimeout(function () { btn.textContent = def; }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () {});
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

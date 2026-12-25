@@ -1,0 +1,52 @@
+---
+title: Benchmarks & Comparison
+description: Verified Apple M3 Pro startup and memory measurements for NativeIDEA, transparent side-by-side comparison with IntelliJ IDEA, and v0.1.5 6-platform package sizes.
+eyebrow: Reference
+section: guides
+---
+import Callout from "../../../../components/mdx/Callout.astro";
+
+Every number on this page is either directly measured on real hardware for NativeIDEA or cited verbatim from official JetBrains release metadata and documentation — **zero fabricated benchmarks**.
+
+## Measured Performance (Apple Silicon macOS)
+
+Measured on the published macOS `arm64` release bundle on **Apple M3 Pro**, **18 GB unified memory**, **macOS 27.3** (Build `26C62`), plus `v0.1.5` multi-project tab-switching instrumentation:
+
+| Scenario | Cold Startup (Median, 5 runs) | Idle `ps RSS` (Median, 5 runs) | macOS `footprint` Ref. |
+| --- | --- | --- | --- |
+| **Welcome / Empty Window** | **383.7 ms** (`366.4–700.3 ms`) | **190.1 MiB** (`152.9–190.2 MiB`) | **76 MB** |
+| **Open Go Project** (`1,204` `.go` files / `532,338` Go LOC, `app.go` open) | **390.9 ms** (`381.0–451.8 ms`) | **139.5 MiB** (`137.1–149.9 MiB`) | **153 MB** |
+| **Multi-Project Tab Switch (`v0.1.5`)** | **1.39 ms** (`75.4×` faster, down from `104.82 ms`) | — | — |
+
+### Measurement Methodology
+
+- **Isolation**: 5 independent fresh OS process launches per scenario using isolated temporary `HOME` and `XDG_CONFIG_HOME` directories (the Go project scenario pre-seeds only project trust).
+- **Cold startup**: Wall-clock time from process spawn (`NativeIDEA.app/Contents/MacOS/NativeIDEA`) until `CGWindowListCopyWindowInfo` (polled every `2 ms`) detects the first on-screen normal-layer window (`>= 400×300`), after one-time macOS post-download code-signature verification.
+- **Idle memory**: Sampled `8 s` after window appearance via `ps -o rss= -p <pid>` (`MiB = KiB / 1024`) for the main `NativeIDEA` IDE host process, alongside `footprint -p <pid>`.
+- **External language servers**: Language servers (such as `gopls` for the 532k-LOC Go workspace) run in separate OS child processes and scale with workspace size.
+
+## Side-by-Side Comparison: NativeIDEA vs IntelliJ IDEA
+
+| Dimension | NativeIDEA (`v0.1.5`) | IntelliJ IDEA (`2026.3.2`) |
+| --- | --- | --- |
+| **Architecture & Runtime** | Pure Go + NSGo native UI, in-process Go backend (`CGO_ENABLED=0`) — zero Electron, WebView, or JVM | JVM-based IntelliJ Platform running on JetBrains Runtime (JVM) |
+| **macOS `arm64` DMG Size** | **52.3 MiB** (`54.8 MB`, `v0.1.5`) — **~30.5× smaller** | **1.56 GiB** / `1,597.2 MiB` (`idea-2026.3.2-aarch64.dmg`, Build `263.9005.84`) |
+| **Cold Startup** | **383.7 ms** (Welcome) · **390.9 ms** (532k-LOC Go repo) | *Not measured on this host* |
+| **Memory / Official RAM Req.** | Host `footprint`: **76 MB** / **153 MB**; idle `ps RSS`: **190.1 MiB** / **139.5 MiB** | Official requirement: **8 GB total RAM; 3 GB available for IDE**; 10 GB disk |
+| **Plugin Architecture** | `nativeext` v1 C-ABI + Ed25519-signed native plugins (Database, MybatisX, NativeVim) | Mature JVM plugin marketplace with thousands of plugins |
+| **License & Distribution** | **Apache-2.0 open source** across all 6 desktop targets | Unified distribution (free core + paid Ultimate commercial subscription) |
+
+<Callout type="info" title="Transparency & Trademark Notice">
+  IntelliJ IDEA `2026.3.2` installer metadata comes from the official JetBrains Releases API, and RAM/disk requirements come from the JetBrains Installation Guide. Cold startup and runtime RSS for IntelliJ IDEA were not measured on this host. IntelliJ IDEA is a trademark of JetBrains s.r.o.; NativeIDEA is an independent open-source project.
+</Callout>
+
+## Release Package Sizes (`v0.1.5`)
+
+| Platform | Arch | Installer / Package | Archive |
+| --- | --- | --- | --- |
+| **macOS** | `arm64` | `.dmg` **52.3 MiB** | `.zip` **62.5 MiB** |
+| **macOS** | `x64` | `.dmg` **56.9 MiB** | `.zip` **66.5 MiB** |
+| **Windows** | `x64` | `-setup.exe` **70.2 MiB** | `.zip` **64.5 MiB** |
+| **Windows** | `arm64` | `-setup.exe` **64.3 MiB** | `.zip` **58.8 MiB** |
+| **Linux** | `x64` | `.AppImage` **66.0 MiB** · `.deb` **64.6 MiB** · `.pkg.tar.gz` **64.6 MiB** | `.tar.gz` **64.1 MiB** |
+| **Linux** | `arm64` | `.AppImage` **62.3 MiB** · `.deb` **60.9 MiB** · `.pkg.tar.gz` **60.9 MiB** | `.tar.gz` **60.1 MiB** |

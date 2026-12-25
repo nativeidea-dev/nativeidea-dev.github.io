@@ -1,0 +1,197 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import {
+  SIDEBARS,
+  getPrevNext,
+  localizePath,
+  type Locale,
+  type SectionKey,
+} from "../data/navigation";
+import { RELEASE } from "../data/release";
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow?: string;
+  lang: Locale;
+  section: SectionKey;
+  slug: string; // e.g. "/introduction/"
+  headings: Heading[];
+}
+
+const { title, description, eyebrow, lang, section, slug, headings } = Astro.props;
+const isZh = lang === "zh";
+const pathname = localizePath(slug, lang);
+const groups = SIDEBARS[section] ?? SIDEBARS.guides;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const { prev, next } = getPrevNext(section, slug, lang);
+
+const sectionNames: Record<SectionKey, { en: string; zh: string }> = {
+  guides: { en: "Guides", zh: "指南" },
+  languages: { en: "Languages", zh: "语言" },
+  plugins: { en: "Plugins SDK", zh: "插件 SDK" },
+  contribute: { en: "Contributing", zh: "参与开发" },
+  changelog: { en: "Changelog", zh: "更新日志" },
+};
+const activeEyebrow = eyebrow || sectionNames[section][lang];
+const fullTitle = `${title} — NativeIDEA`;
+---
+
+<BaseLayout title={fullTitle} description={description} lang={lang} pathname={pathname}>
+  <div class="ni-docs-mobile-bar">
+    <button type="button" class="ni-docs-mobile-btn" id="docs-sidebar-toggle" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h10" />
+      </svg>
+      <span>{isZh ? "目录" : "Menu"}</span>
+    </button>
+    <span aria-hidden="true">›</span>
+    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{title}</span>
+  </div>
+
+  <div class="ni-docs-shell">
+    <aside class="ni-sidebar" id="docs-sidebar" aria-label={isZh ? "文档导航" : "Documentation navigation"}>
+      {groups.map((group) => (
+        <div class="ni-sidebar-group">
+          <h3 class="ni-sidebar-title">{isZh ? group.groupZh : group.groupEn}</h3>
+          <ul class="ni-sidebar-list">
+            {group.items.map((item) => {
+              const href = localizePath(item.slug, lang);
+              const isActive = href === pathname;
+              return (
+                <li>
+                  <a
+                    href={href}
+                    class:list={["ni-sidebar-link", { "is-active": isActive }]}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {isZh ? item.titleZh : item.titleEn}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </aside>
+
+    <main class="ni-docs-main" data-pagefind-body>
+      <header class="ni-doc-header">
+        <div class="ni-doc-eyebrow">{activeEyebrow}</div>
+        <h1 class="ni-doc-title" data-pagefind-meta="title">{title}</h1>
+        <p class="ni-doc-lead">{description}</p>
+      </header>
+
+      <article class="ni-prose">
+        <slot />
+      </article>
+
+      {(prev || next) && (
+        <nav class="ni-pagination" id="pagination" aria-label={isZh ? "上一页与下一页" : "Pagination"}>
+          {prev ? (
+            <a href={prev.href} class="ni-page-nav" rel="prev">
+              <span aria-hidden="true">←</span>
+              <span>
+                <small>{isZh ? "上一页" : "Previous"}</small>
+                {prev.title}
+              </span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a href={next.href} class="ni-page-nav is-next" rel="next">
+              <span style="text-align:right">
+                <small>{isZh ? "下一页" : "Next"}</small>
+                {next.title}
+              </span>
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </nav>
+      )}
+
+      <p style="margin-top: 24px; font-size: 12.5px; color: var(--ni-text-subtle);">
+        <a
+          href={`${RELEASE.repoUrl}/issues`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style="color: var(--ni-accent-light);"
+        >
+          {isZh ? "在 GitHub 上反馈文档问题 ↗" : "Report a documentation issue on GitHub ↗"}
+        </a>
+      </p>
+    </main>
+
+    {tocHeadings.length > 0 && (
+      <aside class="ni-toc" aria-label={isZh ? "在此页面" : "On this page"}>
+        <div class="ni-toc-title">{isZh ? "在此页面" : "On this page"}</div>
+        <ul class="ni-toc-list">
+          {tocHeadings.map((h) => (
+            <li>
+              <a
+                href={`#${h.slug}`}
+                class:list={["ni-toc-link", { "depth-3": h.depth === 3 }]}
+                data-toc-link={h.slug}
+              >
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+
+  <script is:inline>
+    (function () {
+      var toggle = document.getElementById("docs-sidebar-toggle");
+      var sidebar = document.getElementById("docs-sidebar");
+      var backdrop = document.getElementById("mobile-drawer-backdrop");
+      if (toggle && sidebar) {
+        toggle.addEventListener("click", function () {
+          var open = sidebar.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          if (backdrop) backdrop.classList.toggle("is-open", open);
+        });
+        if (backdrop) {
+          backdrop.addEventListener("click", function () {
+            sidebar.classList.remove("is-open");
+            toggle.setAttribute("aria-expanded", "false");
+          });
+        }
+      }
+
+      // Active heading tracking in right TOC
+      var links = Array.from(document.querySelectorAll("[data-toc-link]"));
+      if (links.length > 0 && "IntersectionObserver" in window) {
+        var targets = links
+          .map(function (a) {
+            return document.getElementById(a.getAttribute("data-toc-link") || "");
+          })
+          .filter(Boolean);
+        var setActive = function (id) {
+          links.forEach(function (a) {
+            a.classList.toggle("is-active", a.getAttribute("data-toc-link") === id);
+          });
+        };
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) setActive(entry.target.id);
+            });
+          },
+          { rootMargin: "-80px 0px -70% 0px", threshold: 0 }
+        );
+        targets.forEach(function (el) { io.observe(el); });
+        if (targets[0]) setActive(targets[0].id);
+      }
+    })();
+  </script>
+</BaseLayout>

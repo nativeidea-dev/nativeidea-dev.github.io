@@ -1,0 +1,44 @@
+---
+title: 安装与下载
+description: 在 macOS 通过 Homebrew Cask 一键安装 NativeIDEA v0.1.5，或下载 macOS、Windows 与 Linux 全 6 端签名安装包。
+eyebrow: 开始
+section: guides
+---
+import InstallGrid from "../../../../components/InstallGrid.astro";
+import Callout from "../../../../components/mdx/Callout.astro";
+
+NativeIDEA 为全部 **6 个桌面目标平台**提供原生预构建安装包：macOS（`arm64`、`x64`）、Windows（`x64`、`arm64`）与 Linux（`x64`、`arm64`）。
+
+## 直接下载（`v0.1.5`）
+
+<InstallGrid lang="zh" />
+
+## 校验安装包哈希（SHA-256）
+
+每次发布均随附 `checksums.txt`，覆盖全部 16 个平台产物：
+
+```sh
+curl -sSLO https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.5/checksums.txt
+shasum -a 256 -c --ignore-missing checksums.txt
+```
+
+## 内置签名自动更新
+
+直接发行版内置基于 NSGo 原生更新器的端到端自动更新（`nsgo-update.yaml` 采用 **ML-DSA-65 + Ed25519** 混合签名 + SHA-256 校验 + 原子替换重启），并完整遵循应用内配置的 HTTP 代理与下载镜像：
+
+- **手动检查**：**NativeIDEA › 检查更新…**（macOS）或 **帮助 › 检查更新…**（Windows / Linux）
+- **更新设置**：**设置 › 外观与行为 › 系统设置 › 更新** — 配置启动自动检查、更新通道并一键 **更新并重启**（重启前会同步持久化主窗口尺寸位置与会话状态）。
+
+<Callout type="info" title="Linux 多格式支持">
+  Linux `x64` 与 `arm64` 均同时提供便携 `.AppImage`、Debian/Ubuntu `.deb`、Arch Linux `.pkg.tar.gz` 以及独立 `.tar.gz` 压缩归档。
+</Callout>
+
+## 从源码构建
+
+需要 **Go 1.27.4** 或更高版本（`go tool nsgo` 会自动解析主模块锁定的 NSGo 工具链）：
+
+```sh
+git clone https://github.com/nativeidea-dev/nativeidea.git
+cd nativeidea
+go tool nsgo dev
+```

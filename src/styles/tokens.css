@@ -1,0 +1,91 @@
+/* NativeIDEA Website Design Tokens — Islands Dark & Light Palette */
+:root,
+[data-theme="dark"] {
+  --ni-bg: #11151d;
+  --ni-bg-elevated: #171c26;
+  --ni-surface: #1d2330;
+  --ni-surface-hover: #242c3c;
+  --ni-card: rgba(29, 35, 48, 0.52);
+  --ni-card-hover: rgba(36, 44, 60, 0.8);
+  --ni-code-bg: #0c1017;
+
+  --ni-border: rgba(148, 163, 184, 0.16);
+  --ni-border-strong: rgba(148, 163, 184, 0.28);
+
+  --ni-text-strong: #f8fafc;
+  --ni-text: #e6ebf4;
+  --ni-text-muted: #9aa7bd;
+  --ni-text-subtle: #6e7c94;
+
+  --ni-accent: #3871e1;
+  --ni-accent-hover: #4c82eb;
+  --ni-accent-light: #8fb3ff;
+  --ni-accent-soft: rgba(56, 113, 225, 0.16);
+
+  --ni-mint: #2dd4bf;
+  --ni-mint-soft: rgba(45, 212, 191, 0.14);
+
+  --ni-glow-1: rgba(56, 113, 225, 0.28);
+  --ni-glow-2: rgba(45, 212, 191, 0.16);
+  --ni-shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.55);
+  --ni-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  --ni-compare-native-bg: rgba(56, 113, 225, 0.085);
+  --ni-compare-native-head: rgba(56, 113, 225, 0.17);
+  --ni-compare-native-border: rgba(76, 130, 235, 0.34);
+
+  --ni-header-h: 64px;
+  --ni-sidebar-w: 256px;
+  --ni-toc-w: 224px;
+  --ni-content-max: 760px;
+  --ni-wrap-max: 1120px;
+  --ni-shell-max: 1440px;
+
+  --ni-radius-xl: 18px;
+  --ni-radius-lg: 14px;
+  --ni-radius-md: 10px;
+  --ni-radius-sm: 7px;
+
+  --ni-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --ni-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ni-bg: #f3f5f8;
+  --ni-bg-elevated: #ffffff;
+  --ni-surface: #ffffff;
+  --ni-surface-hover: #f7f9fc;
+  --ni-card: rgba(255, 255, 255, 0.86);
+  --ni-card-hover: #ffffff;
+  --ni-code-bg: #eef2f7;
+
+  --ni-border: rgba(15, 23, 42, 0.1);
+  --ni-border-strong: rgba(15, 23, 42, 0.18);
+
+  --ni-text-strong: #0b101a;
+  --ni-text: #1e2430;
+  --ni-text-muted: #566074;
+  --ni-text-subtle: #7c879b;
+
+  --ni-accent: #2f66d4;
+  --ni-accent-hover: #2556bd;
+  --ni-accent-light: #2f66d4;
+  --ni-accent-soft: rgba(47, 102, 212, 0.1);
+
+  --ni-mint: #0d9488;
+  --ni-mint-soft: rgba(13, 148, 136, 0.1);
+
+  --ni-glow-1: rgba(56, 113, 225, 0.16);
+  --ni-glow-2: rgba(13, 148, 136, 0.11);
+  --ni-shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.14);
+  --ni-shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+
+  --ni-compare-native-bg: rgba(47, 102, 212, 0.055);
+  --ni-compare-native-head: rgba(47, 102, 212, 0.11);
+  --ni-compare-native-border: rgba(47, 102, 212, 0.26);
+
+  color-scheme: light;
+}

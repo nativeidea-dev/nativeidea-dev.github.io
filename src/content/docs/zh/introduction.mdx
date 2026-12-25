@@ -1,0 +1,47 @@
+---
+title: 介绍
+description: NativeIDEA 是基于纯 Go 与 NSGo 构建的高速、低内存跨平台原生桌面 IDE——零 Electron、零 WebView、零 JVM。
+eyebrow: 开始
+section: guides
+---
+import Callout from "../../../components/mdx/Callout.astro";
+import Card from "../../../components/mdx/Card.astro";
+import CardGroup from "../../../components/mdx/CardGroup.astro";
+
+NativeIDEA 面向熟悉 IntelliJ IDEA 工作流的开发者——完整保留随处搜索、查找操作、Islands 可停靠工具窗口、上下文意图操作与全键盘导航习惯，同时通过纯 Go（`CGO_ENABLED=0`）与 [NSGo](https://github.com/nsgo-dev/nsgo) 原生渲染将其浓缩为轻巧的单一原生桌面应用。
+
+## 为什么选择 NativeIDEA
+
+- **纯原生轻量架构**：通过 NSGo 直接调用操作系统原生控件绘制界面，并在进程内运行 Go 项目后端。无 Electron/Chromium 进程树、无 WebView、无 JVM 堆内存开销。
+- **亚 400 ms 冷启动**：Apple Silicon macOS 实测欢迎页冷启动 **383.7 ms**，打开 53.2 万行 Go 仓库仅需 **390.9 ms**；宿主物理内存 **76 MB – 153 MB**；`v0.1.5` 多项目 Tab 切换仅 **1.39 ms**（`75.4×` 提速）。
+- **开箱支持 60+ 编程语言**：内置 **100 种文件类型**、**64 套 Tree-sitter 语法**、**73 款托管 LSP 语言服务器**与 **12 款 DAP 调试适配器**，支持按需一键安装。
+- **单窗口完整 IDE 能力**：内置 Services 与 Spring Boot Actuator、多协议 Endpoints（`HTTP`/`WebSocket`/`GraphQL`/`gRPC`/`OpenAPI`）、Git 三方合并与净变更 Push 审查、原生 PTY 终端、SSH/开发容器/WSL 远程开发，以及 Ed25519 签名原生插件生态。
+
+<Callout type="tip" title="v0.1.5 核心亮点">
+  NativeIDEA `v0.1.5` 全面升级了 **Services** 与 **Endpoints** 工具窗口，将多项目 Tab 切换延迟由 `104.82 ms` 降至 `1.39 ms`，新增主窗口位置与尺寸跨重启/更新持久化、托管 LSP/DAP 资产解析安全加固以及跨 Merge Commit 的精准 Push 净变更。
+</Callout>
+
+## 官方原生插件生态
+
+NativeIDEA 基于 NSGo 版本化 `nativeext` v1 C-ABI 进程内加载编译型原生插件，所有官方与认证插件均经 Ed25519 签名验证：
+
+- **Database（`nativeidea.database`）**：内置纯 Go 驱动支持 PostgreSQL、MySQL/MariaDB、SQLite 与 Redis，提供模式树、SQL/Redis 查询控制台、虚拟化数据表编辑器、系统钥匙串存密、SSH 隧道及与 MybatisX 的双向联动。
+- **MybatisX（`nativeidea.mybatisx`）**：支持 Java/Kotlin Mapper 与 XML 双向小鸟图标跳转、SmartJPA 智能补全与 SQL 生成、SQL 日志实时还原一键送入 Database 控制台，以及离线 DDL/实体代码生成。
+- **NativeVim（`nativeidea.vim`）**：全 6 端官方 IdeaVim 风格模式编辑插件。
+
+## 下一步
+
+<CardGroup>
+  <Card title="安装与下载（v0.1.5）" href="/zh/guide/install/">
+    macOS 通过 Homebrew Cask 一键安装，或直接下载 macOS / Windows / Linux 全 6 端安装包。
+  </Card>
+  <Card title="快速上手" href="/zh/guide/quickstart/">
+    几分钟内打开项目、使用双按 Shift 随处搜索、安装语言服务器并启动调试。
+  </Card>
+  <Card title="Services 与 Endpoints（v0.1.5）" href="/zh/guide/services/">
+    了解 Spring Boot Actuator 4 页签、Canvas 性能监控抽屉、Docker/Tomcat 与多协议端点工作台。
+  </Card>
+  <Card title="实测性能与对比" href="/zh/reference/benchmarks/">
+    查看 Apple M3 Pro 真实硬件测试口径、与 IntelliJ IDEA 客观对比及全 6 端安装包体积。
+  </Card>
+</CardGroup>
