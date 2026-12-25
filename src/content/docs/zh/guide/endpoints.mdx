@@ -1,0 +1,38 @@
+---
+title: Endpoints 端点工具窗
+description: 使用 v0.1.5 全新升级的 Endpoints 工具窗口跨项目发现、检索、调试并生成 HTTP、WebSocket、GraphQL、gRPC 与 OpenAPI 端点文档。
+eyebrow: 工具 · v0.1.5 全新升级
+section: guides
+---
+import Callout from "../../../../components/mdx/Callout.astro";
+
+**NativeIDEA `v0.1.5`** 全面重构了 **Endpoints 端点工具窗口**，为 Go、Java/Spring、Python、TypeScript/JS 与接口定义文件提供统一的多协议 API 发现与调试体验。
+
+## 多协议端点发现引擎
+
+NativeIDEA 在后台线程扫描工作区，配合全套 **24 枚 ExpUI 深/浅色矢量图标**统一索引五大协议：
+
+- **HTTP / REST**：支持 Spring MVC / WebFlux 注解、Go `net/http` / Gin / Echo / Fiber / Chi 路由、Express / FastAPI 等。
+- **WebSocket**：索引 WebSocket 服务端点与消息映射。
+- **GraphQL**：解析本地 `.graphql` / `.gql` Schema 中的 Query、Mutation 与 Subscription。
+- **gRPC**：解析 `.proto` 服务定义中的 RPC 接口。
+- **OpenAPI**：聚合本地 OpenAPI 3.x YAML/JSON 接口文档。
+
+## 主从可调分栏与 4 个详情页签
+
+在左侧可筛选分组树中按模块、协议、HTTP 方法或路径检索任意端点，右侧详情区提供四个联动页签：
+
+1. **Documentation**：展示请求方法、URL 路径、参数列表、请求体结构与源码位置跳转。
+2. **HTTP Client（内嵌可运行）**：直接在端点详情中填充环境与请求头并一键发送请求，实时查看响应。
+3. **OpenAPI 3.0.3**：实时生成当前端点对应的 OpenAPI 3.0.3 规范片段。
+4. **Examples**：自动生成多语言调用示例（`cURL`、`Go`、`Java`、`Python`、`JavaScript`），一键复制。
+
+## 编辑器与全局导航深度集成
+
+- **编辑器 Gutter 端点图标菜单**：在路由方法左侧装订线点击端点图标，即可一键定位至 Endpoints、生成 `.http` 请求、复制完整路径或查找调用方。
+- **Search Everywhere 端点标签与 Go to URL Mapping**：忘记控制器类名时，直接输入 URL 路径（如 `/api/v1/orders`）即可秒级跳转至处理函数。
+- **`.http` URL 自动补全与 Find Usages**：在 `.http` 请求文件中自动补全项目内已发现端点路径，并支持查找端点的代码引用。
+
+<Callout type="info" title="与 HTTP Client 及 Services 无缝打通">
+  在 Endpoints 内嵌客户端发起的请求自动共享项目 HTTP 环境配置、代理设置与 Services 请求历史记录。
+</Callout>

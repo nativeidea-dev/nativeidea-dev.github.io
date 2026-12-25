@@ -1,0 +1,31 @@
+---
+title: 路线图与功能边界
+description: 透明区分 NativeIDEA v0.1.5 核心已交付能力、官方第一方原生插件交付能力与暂缓规划范围。
+eyebrow: 开始
+section: guides
+---
+import Callout from "../../../components/mdx/Callout.astro";
+
+NativeIDEA 坚持在文档中如实区分当前核心版已交付能力、以官方插件形式交付的能力以及暂缓范围。
+
+## 核心版已交付（`v0.1.5`）
+
+- **纯 Go + NSGo 原生工作台**：Islands 浅色/深色主题、可停靠与保存布局的工具窗口、主窗口位置尺寸持久化、LightEdit、多栏分屏与 `1.39 ms` 多项目 Tab 切换。
+- **多语言编辑与调试**：`100` 种内置文件类型、`64` 套 Tree-sitter 语法、`73` 款托管 LSP 与 `12` 款 DAP 调试器、方法断点/字段监视断点、Maven/Gradle 依赖冲突分析器、Code Vision、Inlay Hints 与拼写检查。
+- **Services 与 Endpoints（`v0.1.5`）**：统一双栏 Services 服务树（Spring Boot Actuator 4 页签、原生 Canvas 性能监控抽屉、Docker/Compose、持久化 Tomcat）以及多协议 Endpoints（`HTTP`/`WebSocket`/`GraphQL`/`gRPC`/`OpenAPI`）与内嵌 HTTP Client。
+- **Git、GitHub 与远程开发**：三方合并、Push 净变更、Gutter 行内 Diff、Blame、Stash/Shelf、Worktree、GitHub PR/Actions、原生 PTY 终端以及基于 `nativeidea-server` 的 SSH / 开发容器 / WSL 远程开发。
+- **原生插件宿主（`nativeext` v1 / SDK `v0.4.0`）**：Ed25519 签名验证、系统钥匙串密钥存储、SSH 隧道、虚拟化 `DataTable`、虚拟文档与有状态弹窗。
+
+## 官方第一方原生插件已交付
+
+| 插件 | 状态 | 核心能力 |
+| --- | --- | --- |
+| **Database（`nativeidea.database` `v0.1.0`）** | **已上架**（IDE `>= 0.1.4`） | 纯 Go 驱动支持 PostgreSQL、MySQL/MariaDB、SQLite 与 Redis；模式树、SQL/Redis 控制台、虚拟化数据表编辑、流式导出、钥匙串与 SSH 隧道。 |
+| **MybatisX（`nativeidea.mybatisx` `v0.3.0`）** | **已上架**（IDE `>= 0.1.4`） | Mapper/XML 双向小鸟跳转、SmartJPA 补全与 SQL 生成、SQL 日志还原一键送入 Database 控制台、离线代码生成与 SQL 格式化。 |
+| **NativeVim（`nativeidea.vim` `v0.1.0`）** | **已上架**（IDE `>= 0.1.0`） | 全 6 端官方 IdeaVim 风格模式编辑。 |
+
+## 当前暂缓范围
+
+<Callout type="warning" title="内置 AI Agents 工作台 — 暂缓">
+  **设置 › Agents › IDE MCP Server** 配置界面已在 NativeIDEA 中实现，而内置 AI Agents 运行时与智能体工作台目前处于**暂缓规划**并独立跟踪。NativeIDEA 当前优先持续打磨原生编辑速度、语言智能、调试、VCS、Services/Endpoints 与原生插件生态。
+</Callout>

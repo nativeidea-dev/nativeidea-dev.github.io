@@ -1,0 +1,256 @@
+---
+import DocsLayout, { type Heading } from "../layouts/DocsLayout.astro";
+import { type Locale } from "../data/navigation";
+import { RELEASE } from "../data/release";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === "zh";
+
+interface ReleaseItem {
+  id: string;
+  version: string;
+  date: string;
+  tagUrl: string;
+  compareUrl?: string;
+  summaryEn: string;
+  summaryZh: string;
+  sections: {
+    labelEn: string;
+    labelZh: string;
+    itemsEn: string[];
+    itemsZh: string[];
+  }[];
+}
+
+const releases: ReleaseItem[] = [
+  {
+    id: "v0-1-5",
+    version: "v0.1.5",
+    date: "2026-12-25",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.5",
+    compareUrl: "https://github.com/nativeidea-dev/nativeidea/compare/v0.1.4...v0.1.5",
+    summaryEn: "Major overhauls for the Services and Endpoints tool windows, 75.4× faster multi-project tab switching, persisted window bounds across updates, managed LSP/DAP hardening, and accurate Push Commits net diffs.",
+    summaryZh: "全面升级 Services 与 Endpoints 工具窗口，多项目 Tab 切换提速 75.4×，新增窗口位置尺寸跨更新持久化、托管 LSP/DAP 解析加固以及跨 Merge Commit 的精准 Push 净变更。",
+    sections: [
+      {
+        labelEn: "Added",
+        labelZh: "新增",
+        itemsEn: [
+          "Services Tool Window Overhaul: unified two-pane service tree, grouped Dashboard, vertical right-side console toolbar with stack-trace links, PID inspection, Thread Dump, graceful shutdown, automatic Spring Boot routing, live Actuator tabs (Beans / Health / Mappings / Environment), collapsible native Canvas performance monitor drawer, Docker/Compose, HTTP Requests, persistent Tomcat, and full ExpUI dark/light icons.",
+          "Endpoints Tool Window Overhaul: multi-protocol discovery engine (HTTP, WebSocket, GraphQL, gRPC, OpenAPI), 24 ExpUI dark/light icons, resizable master-detail split layout, four detail tabs (Documentation, embedded runnable HTTP Client, live OpenAPI 3.0.3, multi-language code examples), editor gutter endpoint menus, Search Everywhere Endpoints tab, Go to URL Mapping, Find Usages, and .http URL autocompletion.",
+        ],
+        itemsZh: [
+          "Services 工具窗口全面升级：统一双栏服务树、分组 Dashboard、右侧垂直控制台工具条与堆栈跳转、PID/Thread Dump/优雅退出、Spring Boot 自动路由、实时 Actuator（Beans/Health/Mappings/Environment）4 页签、可折叠原生 Canvas 性能监控抽屉、Docker/Compose、HTTP Requests、持久化 Tomcat 与全套 ExpUI 深/浅色矢量图标。",
+          "Endpoints 端点工具窗口全面升级：多协议（HTTP/WebSocket/GraphQL/gRPC/OpenAPI）发现引擎、24 枚 ExpUI 深/浅色图标、主从分栏与筛选树、Documentation/内嵌 HTTP Client/实时 OpenAPI 3.0.3/多语言代码示例 4 页签、编辑器 Gutter 端点菜单、Search Everywhere 端点标签与 .http URL 自动补全。",
+        ],
+      },
+      {
+        labelEn: "Changed & Fixed",
+        labelZh: "改进与修复",
+        itemsEn: [
+          "Multi-Project Tab Switching: eliminated node reconstruction hitching, cutting UI switch latency from 104.82 ms to 1.39 ms (75.4× speedup).",
+          "Main Window Bounds Persistence & Scroll Restore: persisted window size, position, maximized, and fullscreen states across restarts/updates with multi-display clamping and deferred viewport scroll restore.",
+          "Managed LSP & Debugger Hardening: fixed asset resolution across java-debug, jdtls, and groovy; hardened launch script escaping, Windows .cmd/.bat lookup, and HTTPS redirect downgrade protection.",
+          "Push Commits Net Diff & Update Project Dialog: accurate outgoing net changes across pull-merge commits (<remoteTarget>..HEAD + --cc), cached file lists, and aligned Update/Push dialog layouts.",
+        ],
+        itemsZh: [
+          "多项目 Tab 切换性能优化：消除节点重建与卡顿，将 UI 切换耗时从 104.82 ms 降至 1.39 ms（75.4× 提速）。",
+          "主窗口尺寸位置持久化与编辑器滚动恢复时序修复：支持多屏边界裁剪与更新重启前同步落盘，消除恢复会话时的跳滚问题。",
+          "全目录托管语言服务器与调试器资产解析修复与加固：修复 java-debug / jdtls / groovy 下载解析，加固启动脚本转义与非回环 HTTPS 重定向防降级保护。",
+          "推送提交（Push Commits）净变更与更新项目弹窗对齐：基于 <remoteTarget>..HEAD 与 --cc 精准计算跨 Merge Commit 净变更并消除切换提交时的闪屏。",
+        ],
+      },
+    ],
+  },
+  {
+    id: "v0-1-4",
+    version: "v0.1.4",
+    date: "2026-12-24",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.4",
+    compareUrl: "https://github.com/nativeidea-dev/nativeidea/compare/v0.1.3...v0.1.4",
+    summaryEn: "Upgraded to nativeidea-plugin-sdk v0.4.0, unlocking OS Keychain secrets, zero-key-exposure SSH tunnels, rich virtualized DataTable UI, virtual documents, and stateful modal dialogs for native plugins (enabling the official Database plugin).",
+    summaryZh: "升级至 nativeidea-plugin-sdk v0.4.0，完整落地插件系统钥匙串密钥存储、零私钥暴露 SSH 隧道、虚拟化 DataTable 富 UI、虚拟文档与有状态弹窗，正式支撑官方 Database 插件。",
+    sections: [
+      {
+        labelEn: "Added",
+        labelZh: "新增",
+        itemsEn: [
+          "Plugin Secrets & SSH Tunnels (nativeidea.secrets.v1, nativeidea.ssh.v1): off-engine OS Keychain wrapping with plugin:<id>: isolation, local loopback SSH tunnels reusing IDE SSH configs with quota & deactivation teardown, and 0700 symlink-safe per-plugin data_dir / cache_dir.",
+          "Rich Plugin UI & Virtualized DataTable (nativeidea.views.v1): LayoutMode fill, header toolbars, sanitized SVG icons, virtualized base/datatable.DataTable with in-place updateDataTable, upgraded interactive trees, form/layout widgets, and handle-bound custom Editor Tabs.",
+          "Virtual Documents & Stateful UI Dialogs (nativeidea.editor.v1, nativeidea.actions.v1, nativeidea.ui.v1): os.OpenRoot(data_dir) virtual documents with ReadOnly protection, editor top toolbars, Action Args/hasAction, multi-tab stateful dialogs, and native file open/save pickers.",
+        ],
+        itemsZh: [
+          "插件密钥存储、SSH 隧道与隔离目录（nativeidea.secrets.v1、nativeidea.ssh.v1）：按 plugin:<id>: 隔离封装系统钥匙串、零私钥暴露本地回环 SSH 隧道以及 0700 防软链插件 data_dir / cache_dir。",
+          "插件富 UI 与虚拟化 DataTable（nativeidea.views.v1）：支持 fill 布局、虚拟化表格与就地更新、升级版交互树右键菜单、完整表单/布局组件与 Handle 绑定自定义 Editor Tab。",
+          "插件虚拟文档与有状态弹窗（nativeidea.editor.v1、nativeidea.actions.v1、nativeidea.ui.v1）：基于 os.OpenRoot 隔离的虚拟文档、编辑器顶栏、Action 参数转发以及多标签有状态弹窗与原生文件选择器。",
+        ],
+      },
+    ],
+  },
+  {
+    id: "v0-1-3",
+    version: "v0.1.3",
+    date: "2026-12-23",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.3",
+    compareUrl: "https://github.com/nativeidea-dev/nativeidea/compare/v0.1.2...v0.1.3",
+    summaryEn: "Added Maven & Gradle Dependency Analyzer, Method Breakpoints & Field Watchpoints, full Git Log & Editor Gutter inline diff overhaul, streaming Plugin Marketplace install/hot-activation, and nsgo-rich Markdown math/diagram rendering.",
+    summaryZh: "新增 Maven/Gradle 依赖分析器、方法断点与字段监视断点、Git Log 与编辑器 Gutter 行内 Diff 重构、插件市场流式安装与热激活，以及 nsgo-rich 原生 Markdown 公式与图表渲染。",
+    sections: [
+      {
+        labelEn: "Highlights",
+        labelZh: "主要变更",
+        itemsEn: [
+          "Maven & Gradle Dependency Analyzer with conflict detection, dependency path inspection, and safe build-file Exclude actions.",
+          "Debugger Method Breakpoints and Field Watchpoints via DAP function/data breakpoints plus Variables Watch Field action.",
+          "Git Log overhaul, docked Stash/Shelf views, editor gutter Git change bars, inline diff popups, Blame revision chooser, and Interactive Rebase preview.",
+          "Plugin Marketplace streaming install progress, cancellation, hot-activation, and PendingRestart restart prompts.",
+          "NSGo v0.7.0 reactive bindings, thread-safety & IME stability improvements, real before-commit checks, and unified console fonts/horizontal scroll.",
+        ],
+        itemsZh: [
+          "新增 Maven 与 Gradle 依赖分析器原生双栏视图（冲突检测、依赖路径树、安全 Exclude）。",
+          "新增调试器方法断点与字段监视断点，支持 Gutter 专用图标与 Variables 右键 Watch Field。",
+          "重构 Git Log，新增停靠式 Stash/Shelf、编辑器 Gutter 变更条、行内 Diff 浮层、Blame 版本选择与 Interactive Rebase 预览。",
+          "新增插件市场流式安装进度、取消、热激活与 PendingRestart 重启提示。",
+          "升级 NSGo v0.7.0 响应式绑定与线程安全合规、落地真实提交前检查并统一控制台字体与水平整体滚动。",
+        ],
+      },
+    ],
+  },
+  {
+    id: "v0-1-2",
+    version: "v0.1.2",
+    date: "2026-12-22",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.2",
+    compareUrl: "https://github.com/nativeidea-dev/nativeidea/compare/v0.1.1...v0.1.2",
+    summaryEn: "Added VCS Operations Popup and Rollback Changes dialog, fixed comprehensive Java 8 / Maven / Spring Boot project compatibility, refined diagnostic wavy underlines, and fixed multi-root Git shortcuts.",
+    summaryZh: "新增 VCS 操作弹窗与多文件 Rollback 弹窗，全面修复 Java 8 / Maven / Spring Boot 兼容性，优化诊断波浪线视觉并修复多根仓库 Git 快捷键路由。",
+    sections: [
+      {
+        labelEn: "Highlights",
+        labelZh: "主要变更",
+        itemsEn: [
+          "VCS Operations Popup (Ctrl+V / Alt+`), multi-file Rollback Changes review dialog, and full Git menus.",
+          "Java 8, Maven & Spring Boot compatibility: JDK <= 8 classpath manifest JAR, pom.xml/Gradle target JDK auto-matching, read-only .idea/misc.xml reference, and Java DAP pre-build.",
+          "Refined 0.75pt diagnostic wavy underlines and fixed Git Push shortcut routing across multi-root repositories.",
+        ],
+        itemsZh: [
+          "新增带数字快捷键的 VCS Operations Popup、多文件 Rollback Changes 审查弹窗与完整 Git 菜单。",
+          "全面修复 Java 8 / Maven / Spring Boot 构建、启动与调试兼容性（JDK <= 8 禁用 @argfile、自动匹配目标 JDK、只读参考 .idea/misc.xml）。",
+          "优化 0.75pt 诊断波浪线渲染并修复编辑器聚焦下的 Git Push 快捷键路由。",
+        ],
+      },
+    ],
+  },
+  {
+    id: "v0-1-1",
+    version: "v0.1.1",
+    date: "2026-12-22",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.1",
+    compareUrl: "https://github.com/nativeidea-dev/nativeidea/compare/v0.1.0...v0.1.1",
+    summaryEn: "Implemented Phase 1 & Phase 2 plugin host services, extracted official NativeVim plugin, aligned Settings/Terminal/Commit/Notifications views, and fixed macOS GUI Maven/JAVA_HOME detection.",
+    summaryZh: "实现插件宿主服务 Phase 1/2、将 Vim 模拟拆分为官方 NativeVim 插件、对齐 Settings/Terminal/Commit/Notifications 视图并修复 macOS GUI 启动环境识别。",
+    sections: [
+      {
+        labelEn: "Highlights",
+        labelZh: "主要变更",
+        itemsEn: [
+          "Plugin Host Services Phase 1 & 2 (workspace, gutter markers, language/hover/formatting providers, run output streaming, file icon overrides).",
+          "Extracted built-in Vim emulation into the official signed NativeVim plugin.",
+          "Fixed macOS GUI login-shell Maven/JAVA_HOME detection and stabilized LSP status popup under concurrent refresh.",
+        ],
+        itemsZh: [
+          "实现插件宿主服务 Phase 1 与 Phase 2（workspace、gutter 标记、语言/悬停/格式化提供器、运行输出流、文件图标覆写）。",
+          "将 Vim 模拟拆分至官方签名 NativeVim 插件。",
+          "修复 macOS GUI 启动识别 mvn/JAVA_HOME 与 LSP 状态弹窗并发刷新丢弃点击问题。",
+        ],
+      },
+    ],
+  },
+  {
+    id: "v0-1-0",
+    version: "v0.1.0",
+    date: "2026-12-18",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.0",
+    summaryEn: "Initial public release of NativeIDEA — pure Go + NSGo native desktop IDE with in-process Go backend, 6-platform release packaging (macOS, Windows, Linux), and signed native auto-updater.",
+    summaryZh: "NativeIDEA 首个公开版本发布：基于纯 Go 与 NSGo 的原生桌面 IDE，内置进程内 Go 后端，支持 macOS / Windows / Linux 全 6 端分发与原生自动更新。",
+    sections: [],
+  },
+];
+
+const headings: Heading[] = releases.map((r) => ({
+  depth: 2,
+  slug: r.id,
+  text: r.version,
+}));
+---
+
+<DocsLayout
+  title={isZh ? "更新日志" : "Changelog"}
+  description={isZh
+    ? "NativeIDEA 各版本的主要新增功能、性能优化与缺陷修复记录。"
+    : "Notable additions, performance improvements, and fixes across NativeIDEA releases."}
+  eyebrow={isZh ? "版本记录" : "Releases"}
+  lang={lang}
+  section="changelog"
+  slug="/changelog/"
+  headings={headings}
+>
+  <p>
+    {isZh ? (
+      <>
+        完整安装包、校验文件与发行说明见{" "}
+        <a href={RELEASE.allReleasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>。
+        NativeIDEA 内置基于 ML-DSA-65 + Ed25519 签名的自动更新，也可随时通过 <strong>NativeIDEA › 检查更新…</strong> 手动触发。
+      </>
+    ) : (
+      <>
+        Full release binaries, <code>checksums.txt</code>, and release notes are published on{" "}
+        <a href={RELEASE.allReleasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
+        NativeIDEA includes ML-DSA-65 + Ed25519 signed auto-updates, or check manually via <strong>NativeIDEA › Check for Updates…</strong>.
+      </>
+    )}
+  </p>
+
+  <div>
+    {releases.map((r) => (
+      <section class="ni-update" aria-labelledby={r.id}>
+        <div class="ni-update-meta">
+          <h2 id={r.id} class="ni-update-badge-heading">
+            <a href={`#${r.id}`} class="ni-update-badge">{r.version}</a>
+          </h2>
+          <span class="ni-update-date">{r.date}</span>
+        </div>
+        <div class="ni-update-body">
+          <p>{isZh ? r.summaryZh : r.summaryEn}</p>
+          {r.sections.map((sec) => (
+            <>
+              <h3>{isZh ? sec.labelZh : sec.labelEn}</h3>
+              <ul>
+                {(isZh ? sec.itemsZh : sec.itemsEn).map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            </>
+          ))}
+          <p style="font-size:13.5px;">
+            <a href={r.tagUrl} target="_blank" rel="noopener noreferrer">
+              {isZh ? `GitHub Release (${r.version}) ↗` : `GitHub Release (${r.version}) ↗`}
+            </a>
+            {r.compareUrl && (
+              <>
+                {" · "}
+                <a href={r.compareUrl} target="_blank" rel="noopener noreferrer">
+                  {isZh ? "查看代码变更对比 ↗" : "Full commit diff ↗"}
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+      </section>
+    ))}
+  </div>
+</DocsLayout>

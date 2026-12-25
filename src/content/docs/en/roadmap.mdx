@@ -1,0 +1,31 @@
+---
+title: Roadmap & Scope
+description: Honest overview of what ships today in NativeIDEA v0.1.5, what is delivered via official native plugins, and what remains deferred.
+eyebrow: Get Started
+section: guides
+---
+import Callout from "../../../components/mdx/Callout.astro";
+
+NativeIDEA maintains strict transparency about what ships in the core desktop IDE today versus what is delivered as an official first-party plugin or intentionally deferred.
+
+## Shipped in Core (`v0.1.5`)
+
+- **Pure Go + NSGo Workbench**: Islands Light & Dark themes, dockable tool windows with saved layouts, persisted main window bounds, LightEdit, split editors, and `1.39 ms` multi-project tab switching.
+- **Multi-Language Editing & Debugging**: `100` built-in file types, `64` bundled Tree-sitter grammars, `73` managed LSP servers, `12` DAP debuggers, Method Breakpoints, Field Watchpoints, Maven & Gradle Dependency Analyzer, Code Vision, inlay hints, and spell checking.
+- **Services & Endpoints (`v0.1.5`)**: Unified two-pane Services tree with Spring Boot Actuator tabs, Canvas perf monitor drawer, Docker/Compose, persistent Tomcat, and multi-protocol Endpoints (`HTTP`, `WebSocket`, `GraphQL`, `gRPC`, `OpenAPI`) with embedded HTTP Client.
+- **Git, GitHub & Remote**: Three-way merge, Commit/Push net diffs, gutter inline diff, Blame, Stash/Shelf, Worktrees, GitHub PR/Actions, integrated PTY terminal, and SSH / Dev Containers / WSL remote development via `nativeidea-server`.
+- **Native Plugin Host (`nativeext` v1 / SDK `v0.4.0`)**: Ed25519 signature verification, OS Keychain secrets, zero-key-exposure SSH tunnels, virtualized `DataTable`, virtual documents, and stateful modal dialogs.
+
+## Shipped as Official First-Party Plugins
+
+| Plugin | Status | Capabilities |
+| --- | --- | --- |
+| **Database (`nativeidea.database` `v0.1.0`)** | **Published** (IDE `>= 0.1.4`) | Pure-Go PostgreSQL, MySQL/MariaDB, SQLite, Redis; Explorer, SQL/Redis Console, Data Grid, Explain Plan, streaming export, Keychain & SSH tunnels. |
+| **MybatisX (`nativeidea.mybatisx` `v0.3.0`)** | **Published** (IDE `>= 0.1.4`) | Bidirectional Mapper/XML jump, SmartJPA SQL gen, SQL log restoration → Database Console handoff, DDL/Entity codegen, SQL formatter. |
+| **NativeVim (`nativeidea.vim` `v0.1.0`)** | **Published** (IDE `>= 0.1.0`) | Official IdeaVim-style modal editing across all 6 desktop targets. |
+
+## Deferred Scope
+
+<Callout type="warning" title="Integrated AI Agents Workbench — Deferred">
+  The **Settings › Agents › IDE MCP Server** configuration UI is implemented in NativeIDEA, while the integrated AI Agents runtime and workbench are **deferred** and tracked separately. NativeIDEA focuses first on core editing speed, language intelligence, debugging, VCS, Services/Endpoints, and the native plugin ecosystem.
+</Callout>

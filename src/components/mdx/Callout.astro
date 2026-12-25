@@ -1,0 +1,12 @@
+---
+interface Props {
+  type?: "info" | "tip" | "warning";
+  title?: string;
+}
+const { type = "info", title } = Astro.props;
+---
+
+<div class:list={["ni-callout", type === "tip" && "is-tip", type === "warning" && "is-warning"]}>
+  {title && <div class="ni-callout-title">{title}</div>}
+  <div><slot /></div>
+</div>

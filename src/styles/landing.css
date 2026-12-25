@@ -1,0 +1,746 @@
+/* Landing Page Styles — 1:1 Structural Rhythm with NativeIDEA Palette */
+.ni-home {
+  color: var(--ni-text);
+  background: var(--ni-bg);
+  overflow-x: clip;
+}
+
+.ni-wrap {
+  position: relative;
+  max-width: var(--ni-wrap-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Section 1: Hero */
+.ni-hero {
+  position: relative;
+  padding: 88px 0 64px;
+  isolation: isolate;
+}
+
+.ni-hero-glow {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -180px;
+  width: 1100px;
+  height: 720px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(closest-side at 50% 45%, var(--ni-glow-1), transparent 70%),
+    radial-gradient(closest-side at 72% 30%, var(--ni-glow-2), transparent 70%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.ni-grid-bg {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--ni-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ni-border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 20%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 20%, #000 20%, transparent 75%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ni-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ni-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  border: 1px solid var(--ni-border-strong);
+  border-radius: 999px;
+  background: var(--ni-card);
+  backdrop-filter: blur(8px);
+  color: var(--ni-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.ni-pill:hover {
+  border-color: var(--ni-accent);
+  color: var(--ni-text-strong);
+}
+
+.ni-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ni-mint);
+  box-shadow: 0 0 0 3px var(--ni-mint-soft);
+}
+
+.ni-pill-arrow {
+  color: var(--ni-text-subtle);
+  transition: transform 0.2s;
+}
+
+.ni-pill:hover .ni-pill-arrow {
+  transform: translateX(2px);
+}
+
+.ni-title {
+  margin: 26px 0 0;
+  font-size: clamp(38px, 6.4vw, 72px);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ni-text-strong);
+}
+
+.ni-title-accent {
+  background: linear-gradient(100deg, var(--ni-text-strong) 0%, var(--ni-accent-light) 52%, var(--ni-mint) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ni-lead {
+  max-width: 640px;
+  margin: 22px 0 0;
+  font-size: 18px;
+  line-height: 1.62;
+  color: var(--ni-text-muted);
+}
+
+.ni-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+.ni-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 0.15s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.ni-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ni-btn-primary {
+  background: var(--ni-accent);
+  color: #ffffff !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 8px 24px -8px var(--ni-glow-1);
+}
+
+.ni-btn-primary:hover {
+  background: var(--ni-accent-hover);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+    0 10px 32px -8px var(--ni-glow-1);
+}
+
+.ni-btn-ghost {
+  border: 1px solid var(--ni-border-strong);
+  background: var(--ni-card);
+  color: var(--ni-text-strong) !important;
+}
+
+.ni-btn-ghost:hover {
+  border-color: var(--ni-accent);
+  background: var(--ni-card-hover);
+}
+
+.ni-platforms {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--ni-text-subtle);
+  letter-spacing: 0.02em;
+}
+
+/* Hero Workbench Screenshot with Dark/Light Preview Switcher */
+.ni-shot-wrap {
+  margin: 56px auto 0;
+  max-width: 1040px;
+  text-align: center;
+}
+
+.ni-shot-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--ni-bg-elevated);
+  border: 1px solid var(--ni-border);
+  margin-bottom: 16px;
+}
+
+.ni-shot-tab {
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ni-text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+
+.ni-shot-tab[aria-pressed="true"] {
+  background: var(--ni-accent);
+  color: #ffffff;
+}
+
+.ni-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--ni-border-strong);
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 56px var(--ni-glow-1));
+  animation: ni-rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes ni-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Section 2: Compact Quick-Install Strip (3-column horizontal row) */
+.ni-quickbar {
+  margin-top: 24px;
+}
+
+.ni-quickbar-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--ni-border);
+  border-radius: 14px;
+  background: var(--ni-card);
+}
+
+.ni-quickbar-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--ni-code-bg);
+  border: 1px solid var(--ni-border);
+}
+
+.ni-quickbar-icon img {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+}
+
+.ni-quickbar-body h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ni-text-strong);
+}
+
+.ni-brew-inline {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ni-code-bg);
+  border: 1px solid var(--ni-border);
+  font-family: var(--ni-font-mono);
+  font-size: 13px;
+  color: var(--ni-text);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ni-brew-inline .prompt {
+  color: var(--ni-mint);
+  user-select: none;
+}
+
+.ni-copy-mini {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--ni-border-strong);
+  background: var(--ni-surface);
+  font-family: var(--ni-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ni-text-strong);
+  white-space: nowrap;
+}
+
+.ni-copy-mini:hover {
+  border-color: var(--ni-accent);
+  background: var(--ni-accent-soft);
+}
+
+/* Shared Section Typography */
+.ni-section {
+  padding: 100px 0 0;
+}
+
+.ni-eyebrow {
+  font-family: var(--ni-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ni-mint);
+}
+
+.ni-h2 {
+  margin: 14px 0 0;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ni-text-strong);
+}
+
+.ni-sub {
+  max-width: 640px;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ni-text-muted);
+}
+
+.ni-footnote {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ni-text-subtle);
+}
+
+.ni-footnote a,
+.ni-link {
+  color: var(--ni-accent-light);
+}
+
+.ni-link {
+  display: inline-block;
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ni-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Section 3: 4-Column Benchmark Strip */
+.ni-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 40px;
+  border: 1px solid var(--ni-border);
+  border-radius: 16px;
+  background: var(--ni-card);
+  overflow: hidden;
+}
+
+.ni-stat {
+  padding: 28px 24px;
+}
+
+.ni-stat + .ni-stat {
+  border-left: 1px solid var(--ni-border);
+}
+
+.ni-stat-num {
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ni-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-stat-num small {
+  margin-left: 3px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ni-text-subtle);
+}
+
+.ni-stat-label {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--ni-text-muted);
+}
+
+.ni-bar {
+  height: 4px;
+  margin-top: 22px;
+  border-radius: 4px;
+  background: var(--ni-border);
+}
+
+.ni-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--ni-accent), var(--ni-mint));
+}
+
+.ni-stat-vs {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ni-text-subtle);
+  line-height: 1.45;
+}
+
+/* Section 4: 4x2 Bento Feature Grid */
+.ni-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.ni-feature {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px;
+  border: 1px solid var(--ni-border);
+  border-radius: 14px;
+  background: var(--ni-card);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.ni-feature:hover {
+  border-color: var(--ni-accent);
+  background: var(--ni-card-hover);
+  transform: translateY(-2px);
+}
+
+.ni-feature-icon {
+  color: var(--ni-accent-light);
+  width: 20px;
+  height: 20px;
+}
+
+.ni-feature h3 {
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ni-text-strong);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ni-new-tag {
+  font-family: var(--ni-font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ni-mint-soft);
+  color: var(--ni-mint);
+  font-weight: 600;
+}
+
+.ni-feature p {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ni-text-muted);
+}
+
+/* Section 5: Plugin Marketplace Strip */
+.ni-plug-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.ni-plug-head .ni-btn {
+  flex: none;
+}
+
+.ni-plug-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.ni-plug {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--ni-border);
+  border-radius: 12px;
+  background: var(--ni-card);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.ni-plug:hover {
+  border-color: var(--ni-accent);
+  background: var(--ni-card-hover);
+  transform: translateY(-2px);
+}
+
+.ni-plug-icon {
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  border-radius: 10px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ni-bg-elevated);
+  border: 1px solid var(--ni-border);
+  color: var(--ni-text-strong);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.ni-plug-icon.is-fallback {
+  padding: 0;
+  border-color: transparent;
+  background: linear-gradient(135deg, #2454c8, #1d2b4a);
+  color: #f8fafc;
+}
+
+.ni-plug-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ni-plug-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ni-plug-text b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ni-text-strong);
+}
+
+.ni-plug-text em {
+  font-size: 12px;
+  font-style: normal;
+  color: var(--ni-text-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Section 6: Shortcuts 2-Column Split */
+.ni-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 64px;
+}
+
+.ni-keys-wrap {
+  border: 1px solid var(--ni-border);
+  border-radius: 16px;
+  background: var(--ni-card);
+  padding: 8px;
+}
+
+.ni-keys-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--ni-border);
+  font-size: 12px;
+  color: var(--ni-text-subtle);
+}
+
+.ni-os-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--ni-border);
+  background: var(--ni-bg-elevated);
+}
+
+.ni-os-toggle button {
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ni-text-muted);
+}
+
+.ni-os-toggle button.is-on {
+  background: var(--ni-accent);
+  color: #ffffff;
+}
+
+.ni-key-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 13px 14px;
+  font-size: 14.5px;
+  color: var(--ni-text-strong);
+}
+
+.ni-key-row + .ni-key-row {
+  border-top: 1px solid var(--ni-border);
+}
+
+.ni-key-combo {
+  display: inline-flex;
+  gap: 5px;
+  min-width: 132px;
+}
+
+.ni-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--ni-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 7px;
+  background: var(--ni-bg-elevated);
+  font-family: var(--ni-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ni-text-muted);
+}
+
+/* Section 7: Closing CTA */
+.ni-cta {
+  position: relative;
+  margin-top: 112px;
+  padding: 96px 0 88px;
+  border-top: 1px solid var(--ni-border);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.ni-cta-glow {
+  top: auto;
+  bottom: -460px;
+}
+
+.ni-cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ni-cta .ni-sub {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ni-disclaimer {
+  margin: 48px 0 0;
+  font-size: 12px;
+  color: var(--ni-text-subtle);
+}
+
+@media (max-width: 960px) {
+  .ni-features,
+  .ni-stats,
+  .ni-plug-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ni-stat:nth-child(3) {
+    border-left: none;
+  }
+  .ni-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--ni-border);
+  }
+  .ni-split {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .ni-plug-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .ni-hero {
+    padding-top: 56px;
+  }
+  .ni-wrap {
+    padding: 0 16px;
+  }
+  .ni-quickbar-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .ni-quickbar-row .ni-link {
+    grid-column: 2;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .ni-features,
+  .ni-stats,
+  .ni-plug-grid {
+    grid-template-columns: 1fr;
+  }
+  .ni-stat + .ni-stat {
+    border-left: none;
+    border-top: 1px solid var(--ni-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ni-shot,
+  .ni-mk-overlay,
+  .ni-mk-dialog {
+    animation: none;
+  }
+}

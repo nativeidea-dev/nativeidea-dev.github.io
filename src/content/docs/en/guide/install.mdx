@@ -1,0 +1,44 @@
+---
+title: Install & Download
+description: Install NativeIDEA v0.1.5 on macOS via Homebrew Cask or download signed prebuilt packages for macOS, Windows, and Linux (x64 & arm64).
+eyebrow: Get Started
+section: guides
+---
+import InstallGrid from "../../../../components/InstallGrid.astro";
+import Callout from "../../../../components/mdx/Callout.astro";
+
+NativeIDEA ships prebuilt native desktop binaries for all **6 desktop targets**: macOS (`arm64`, `x64`), Windows (`x64`, `arm64`), and Linux (`x64`, `arm64`).
+
+## Direct Downloads (`v0.1.5`)
+
+<InstallGrid lang="en" />
+
+## Verifying Checksums
+
+Every release publishes a `checksums.txt` file containing SHA-256 hashes for all 16 binary artifacts:
+
+```sh
+curl -sSLO https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.5/checksums.txt
+shasum -a 256 -c --ignore-missing checksums.txt
+```
+
+## Built-In Signed Auto-Update
+
+Direct builds include cryptographically signed automatic updates powered by NSGo's native updater (`nsgo-update.yaml` signed with **ML-DSA-65 + Ed25519** plus SHA-256 package verification). Updates automatically respect your configured HTTP Proxy and Download Mirrors:
+
+- **Manual check**: **NativeIDEA › Check for Updates…** (macOS) or **Help › Check for Updates…** (Windows/Linux)
+- **Settings**: **Settings › Appearance & Behavior › System Settings › Updates** — configure startup checks, release channels, and click **Update & Restart** (main window bounds and session scroll state are flushed synchronously before restart).
+
+<Callout type="info" title="Linux Package Formats">
+  Linux builds are available as portable `.AppImage`, Debian/Ubuntu `.deb`, Arch Linux `.pkg.tar.gz`, and standalone `.tar.gz` archives for both `x64` and `arm64`.
+</Callout>
+
+## Building from Source
+
+Requires **Go 1.27.4** or newer (`go tool nsgo` resolves the pinned NSGo toolchain automatically):
+
+```sh
+git clone https://github.com/nativeidea-dev/nativeidea.git
+cd nativeidea
+go tool nsgo dev
+```

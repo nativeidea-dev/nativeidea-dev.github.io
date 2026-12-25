@@ -1,0 +1,513 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localizePath, type Locale } from "../data/navigation";
+import { RELEASE } from "../data/release";
+import { REGISTRY, getCategoryLabel, getLatestVersion, sanitizeIconUrl } from "../data/plugins";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === "zh";
+const pathname = isZh ? "/zh/" : "/";
+
+const title = isZh
+  ? "NativeIDEA — 基于纯 Go 与 NSGo 的原生跨平台桌面 IDE"
+  : "NativeIDEA — Fast, Low-Memory Native Desktop IDE in Pure Go & NSGo";
+const description = isZh
+  ? "基于纯 Go 与 NSGo 构建的开源原生跨平台桌面 IDE（零 Electron、零 WebView、零 JVM）。支持 60+ 编程语言、Services 与 Endpoints 工具窗、Git 三方合并、SSH 远程开发与 Ed25519 签名原生插件。"
+  : "A fast, low-memory cross-platform native desktop IDE built in pure Go and NSGo — zero Electron, zero WebView, zero JVM. 60+ languages, Services & Endpoints, Git three-way merge, remote SSH, and Ed25519-signed native plugins.";
+
+const b = RELEASE.benchmarks;
+const pluginCount = REGISTRY.plugins.length;
+const publisherCount = Object.keys(REGISTRY.publishers || {}).length;
+
+const features = [
+  {
+    icon: "code",
+    titleEn: "60+ Languages",
+    titleZh: "60+ 编程语言",
+    descEn: `${RELEASE.counts.fileTypes} file types, ${RELEASE.counts.treeSitterGrammars} bundled Tree-sitter grammars, ${RELEASE.counts.lspServers} managed LSP servers, and ${RELEASE.counts.dapAdapters} DAP debuggers.`,
+    descZh: `${RELEASE.counts.fileTypes} 种文件类型、${RELEASE.counts.treeSitterGrammars} 套内置 Tree-sitter 语法、${RELEASE.counts.lspServers} 款托管语言服务器与 ${RELEASE.counts.dapAdapters} 款 DAP 调试器。`,
+    href: localizePath("/languages/", lang),
+  },
+  {
+    icon: "search",
+    titleEn: "Search Everywhere",
+    titleZh: "随处搜索",
+    descEn: "Search Everywhere, Find Action, Go to Class / File / Symbol / URL Mapping, and Find in Files across your workspace.",
+    descZh: "随处搜索、查找操作、类 / 文件 / 符号 / URL 端点跳转以及全项目高速文本检索。",
+    href: localizePath("/guide/search/", lang),
+  },
+  {
+    icon: "wand",
+    titleEn: "Refactor & Code Insight",
+    titleZh: "重构与代码洞察",
+    descEn: "Code Vision, inlay hints, safe Rename, live Inspections, quick fixes, and syntax-aware Tree-sitter spell checking.",
+    descZh: "Code Vision、Inlay Hints、安全重命名、实时代码检查、快速修复与语法感知拼写检查。",
+    href: localizePath("/guide/refactoring/", lang),
+  },
+  {
+    icon: "bug",
+    titleEn: "Run, Test & Debug",
+    titleZh: "运行、测试与调试",
+    descEn: "Multi-language DAP debugger with Method Breakpoints & Field Watchpoints, plus Maven & Gradle Dependency Analyzer.",
+    descZh: "多语言 DAP 调试器支持方法断点与字段监视断点，内置 Maven / Gradle 依赖冲突分析器。",
+    href: localizePath("/guide/debugging/", lang),
+  },
+  {
+    icon: "layers",
+    badge: "v0.1.5",
+    titleEn: "Services & Endpoints",
+    titleZh: "Services 与 Endpoints",
+    descEn: "Unified Services tree with Spring Boot Actuator & Canvas perf monitor, plus multi-protocol HTTP/WS/GraphQL/gRPC/OpenAPI Endpoints.",
+    descZh: "统一双栏 Services 树（Spring Boot Actuator、Canvas 监控、Docker/Tomcat）与多协议 Endpoints 端点工作台。",
+    href: localizePath("/guide/services/", lang),
+  },
+  {
+    icon: "git",
+    titleEn: "Git, GitHub & Terminal",
+    titleZh: "Git、GitHub 与终端",
+    descEn: "Three-way merge, net-diff Push review, inline gutter diff, Blame, Stash/Shelf, Worktrees, GitHub PRs, and native PTY Terminal.",
+    descZh: "三方合并、净变更 Push 审查、行内 Gutter Diff、Blame、Stash/Shelf、Worktree、GitHub PR 与原生终端。",
+    href: localizePath("/guide/vcs/", lang),
+  },
+  {
+    icon: "server",
+    titleEn: "Remote SSH & Containers",
+    titleZh: "远程 SSH 与容器",
+    descEn: "Work over SSH, Dev Containers, or WSL via embedded nativeidea-server with os.Root path confinement and draft recovery.",
+    descZh: "通过内置 nativeidea-server 连接 SSH、开发容器与 WSL，具备 os.Root 路径隔离与本地草稿恢复。",
+    href: localizePath("/guide/remote/ssh/", lang),
+  },
+  {
+    icon: "puzzle",
+    titleEn: "Signed Native Plugins",
+    titleZh: "签名原生插件",
+    descEn: "In-process nativeext v1 C-ABI compiled plugins verified with Ed25519 — including official Database, MybatisX, and NativeVim.",
+    descZh: "基于 nativeext v1 C-ABI 与 Ed25519 签名的编译型原生插件，含官方 Database、MybatisX 与 NativeVim。",
+    href: localizePath("/plugins/overview/", lang),
+  },
+];
+
+const shortcuts = [
+  { mac: ["⇧", "⇧"], win: ["Shift", "Shift"], en: "Search Everywhere", zh: "随处搜索" },
+  { mac: ["⌥", "↵"], win: ["Alt", "Enter"], en: "Show Context Actions", zh: "显示上下文操作" },
+  { mac: ["⌘", "⇧", "A"], win: ["Ctrl", "Shift", "A"], en: "Find Action", zh: "查找操作" },
+  { mac: ["⇧", "F6"], win: ["Shift", "F6"], en: "Rename Symbol", zh: "安全重命名" },
+  { mac: ["⌘", "⇧", "K"], win: ["Ctrl", "Shift", "K"], en: "Push Commits", zh: "推送提交（Git Push）" },
+];
+---
+
+<BaseLayout title={title} description={description} lang={lang} pathname={pathname} isHome={true}>
+  <main class="ni-home" data-pagefind-body>
+    <!-- Section 1: Hero -->
+    <section class="ni-hero">
+      <div class="ni-hero-glow" aria-hidden="true"></div>
+      <div class="ni-grid-bg" aria-hidden="true"></div>
+      <div class="ni-wrap ni-hero-inner">
+        <a class="ni-pill" href={localizePath("/changelog/", lang)}>
+          <span class="ni-pill-dot" aria-hidden="true"></span>
+          <span>
+            {isZh
+              ? `${RELEASE.tag} 已发布 · 开源 Apache 2.0 · 零 Electron / WebView / JVM`
+              : `${RELEASE.tag} Released · Apache 2.0 · Zero Electron, WebView & JVM`}
+          </span>
+          <span class="ni-pill-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <h1 class="ni-title" data-pagefind-meta="title">
+          {isZh ? (
+            <>
+              熟悉的 IDE，<br />
+              <span class="ni-title-accent">用纯 Go 与 NSGo 原生打造。</span>
+            </>
+          ) : (
+            <>
+              The IDE you know,<br />
+              <span class="ni-title-accent">rebuilt natively in pure Go.</span>
+            </>
+          )}
+        </h1>
+
+        <p class="ni-lead">
+          {isZh
+            ? "NativeIDEA 保留你熟悉的 IntelliJ IDEA 快捷键、工具窗口与随处搜索，以单一纯 Go + NSGo 原生桌面程序（CGO_ENABLED=0）支持 60+ 编程语言。"
+            : "NativeIDEA brings familiar IntelliJ IDEA shortcuts, tool windows, and Search Everywhere to a single pure Go + NSGo native desktop binary (CGO_ENABLED=0) for 60+ languages."}
+        </p>
+
+        <div class="ni-actions">
+          <a class="ni-btn ni-btn-primary" href={localizePath("/guide/install/", lang)}>
+            {isZh ? `免费下载 ${RELEASE.tag}` : `Free Download ${RELEASE.tag}`}
+          </a>
+          <a class="ni-btn ni-btn-ghost" href={localizePath("/introduction/", lang)}>
+            {isZh ? "阅读文档" : "Read the Docs"}
+          </a>
+        </div>
+
+        <p class="ni-platforms">
+          macOS (arm64 · x64) · Windows (x64 · arm64) · Linux (x64 · arm64)
+        </p>
+      </div>
+
+      <div class="ni-wrap">
+        <div class="ni-shot-wrap">
+          <div class="ni-shot-tabs" role="group" aria-label={isZh ? "切换工作台主题预览" : "Switch workbench theme preview"}>
+            <button id="shot-tab-dark" class="ni-shot-tab" type="button" aria-pressed="true">
+              {isZh ? "Islands Dark 深色" : "Islands Dark"}
+            </button>
+            <button id="shot-tab-light" class="ni-shot-tab" type="button" aria-pressed="false">
+              {isZh ? "Islands Light 浅色" : "Islands Light"}
+            </button>
+          </div>
+          <img
+            id="hero-screenshot"
+            class="ni-shot"
+            src="/assets/nativeidea-islands-dark.png"
+            data-dark-src="/assets/nativeidea-islands-dark.png"
+            data-light-src="/assets/nativeidea-islands-light.png"
+            alt={isZh
+              ? "NativeIDEA 原生 macOS Islands 工作台界面，展示 Go 语法高亮、Code Vision 与 Inlay Hints"
+              : "NativeIDEA native macOS Islands workbench UI showing Go syntax highlighting, Code Vision, and inlay hints"}
+            width="2560"
+            height="1600"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Compact Homebrew Quick-Install & Release Bar -->
+    <section id="download" class="ni-wrap ni-quickbar" aria-label={isZh ? "快速安装" : "Quick install"} style="scroll-margin-top: 84px;">
+      <div class="ni-eyebrow">{isZh ? "快速安装" : "QUICK INSTALL"}</div>
+      <div class="ni-quickbar-row">
+        <div class="ni-quickbar-icon">
+          <img src="/assets/icon.svg" alt="" width="34" height="34" />
+        </div>
+        <div class="ni-quickbar-body">
+          <h3>{isZh ? `macOS 通过 Homebrew 一键安装（${RELEASE.tag}）` : `Install on macOS via Homebrew (${RELEASE.tag})`}</h3>
+          <div class="ni-brew-inline">
+            <span class="prompt">$</span>
+            <code>{RELEASE.homebrewCmd}</code>
+            <button
+              type="button"
+              class="ni-copy-mini"
+              data-copy={RELEASE.homebrewCmd}
+              data-default={isZh ? "复制" : "Copy"}
+              data-copied={isZh ? "已复制" : "Copied!"}
+            >
+              {isZh ? "复制" : "Copy"}
+            </button>
+          </div>
+        </div>
+        <a class="ni-link" style="margin-top:0;" href={localizePath("/guide/install/", lang)}>
+          {isZh ? "全 6 端安装包与校验 →" : "All 6 platforms & checksums →"}
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 3: Benchmark 4-Column Stat Strip -->
+    <section id="benchmarks" class="ni-section" style="scroll-margin-top: 72px;">
+      <div id="compare" style="scroll-margin-top: 72px;"></div>
+      <div class="ni-wrap">
+        <div class="ni-eyebrow">{isZh ? "实测性能" : "BENCHMARK"}</div>
+        <h2 class="ni-h2">
+          {isZh ? "原生的速度，真实硬件实测。" : "Native speed, measured on real hardware."}
+        </h2>
+        <p class="ni-sub">
+          {isZh
+            ? `在 ${b.hardwareZh} 实测公开发布的 macOS arm64 应用包（5 轮独立冷启动中位数），涵盖欢迎页、${b.goRepoLoc} 行 Go 仓库（${b.goRepoFiles} 文件）与 ${RELEASE.tag} 多项目切换。`
+            : `Measured on ${b.hardwareEn} using the published macOS arm64 release bundle (5-run fresh-process medians) across Welcome, a ${b.goRepoLoc}-LOC Go repository (${b.goRepoFiles} files), and ${RELEASE.tag} tab switching.`}
+        </p>
+
+        <div class="ni-stats">
+          <div class="ni-stat">
+            <div class="ni-stat-num">{b.welcomeColdStartMs}<small>ms</small></div>
+            <div class="ni-stat-label">{isZh ? "欢迎页冷启动" : "Cold startup (Welcome)"}</div>
+            <div class="ni-bar"><span style="width:22%"></span></div>
+            <div class="ni-stat-vs">
+              {isZh ? `532k 行 Go 项目：${b.goRepoColdStartMs} ms` : `532k-LOC Go repo: ${b.goRepoColdStartMs} ms`}
+            </div>
+          </div>
+
+          <div class="ni-stat">
+            <div class="ni-stat-num">{b.welcomeFootprintMB}<small>MB</small></div>
+            <div class="ni-stat-label">{isZh ? "宿主物理内存（footprint）" : "Host physical footprint"}</div>
+            <div class="ni-bar"><span style="width:12%"></span></div>
+            <div class="ni-stat-vs">
+              {isZh
+                ? `532k 行 Go 项目：${b.goRepoFootprintMB} MB（RSS ${b.goRepoRssMiB} MiB）`
+                : `532k-LOC Go repo: ${b.goRepoFootprintMB} MB (RSS ${b.goRepoRssMiB} MiB)`}
+            </div>
+          </div>
+
+          <div class="ni-stat">
+            <div class="ni-stat-num">{b.tabSwitchAfterMs}<small>ms</small></div>
+            <div class="ni-stat-label">{isZh ? "多项目 Tab 切换（v0.1.5）" : "Multi-project tab switch"}</div>
+            <div class="ni-bar"><span style="width:6%"></span></div>
+            <div class="ni-stat-vs">
+              {isZh
+                ? `${b.tabSwitchSpeedup} 提速（由 ${b.tabSwitchBeforeMs} ms 优化）`
+                : `${b.tabSwitchSpeedup} faster in v0.1.5 (from ${b.tabSwitchBeforeMs} ms)`}
+            </div>
+          </div>
+
+          <div class="ni-stat">
+            <div class="ni-stat-num">{b.macosArm64DmgMiB}<small>MiB</small></div>
+            <div class="ni-stat-label">{isZh ? "macOS arm64 DMG 体积" : "macOS arm64 DMG size"}</div>
+            <div class="ni-bar"><span style="width:5%"></span></div>
+            <div class="ni-stat-vs">
+              {isZh
+                ? `约为 IntelliJ IDEA 2026.3.2（${b.ideaDmgGiB} GiB）的 1/30`
+                : `${b.ideaDmgRatio} smaller than IntelliJ IDEA (${b.ideaDmgGiB} GiB)`}
+            </div>
+          </div>
+        </div>
+
+        <p class="ni-footnote">
+          {isZh ? (
+            <>
+              统计对象为 NativeIDEA 主 IDE 进程（外部语言服务器如 <code>gopls</code> 运行在独立子进程中）。IntelliJ IDEA 启动与运行期内存未在同机实测，绝不编造数据。
+              <a href={localizePath("/reference/benchmarks/", lang)}>查看完整测试口径、对比表与 6 端体积 →</a>
+            </>
+          ) : (
+            <>
+              Measurements cover the main NativeIDEA IDE host process (external LSPs such as <code>gopls</code> run as separate child processes). IntelliJ IDEA runtime figures are never fabricated.{" "}
+              <a href={localizePath("/reference/benchmarks/", lang)}>View full methodology, comparison table &amp; package sizes →</a>
+            </>
+          )}
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4: 4x2 Bento Feature Grid -->
+    <section id="features" class="ni-section" style="scroll-margin-top: 72px;">
+      <div class="ni-wrap">
+        <div class="ni-eyebrow">{isZh ? "一个窗口，应有尽有" : "EVERYTHING IN ONE WINDOW"}</div>
+        <h2 class="ni-h2">
+          {isZh ? "完整的 IDE，而不是装满扩展的编辑器。" : "A full IDE, not an editor with extensions."}
+        </h2>
+
+        <div class="ni-features">
+          {features.map((f) => (
+            <a class="ni-feature" href={f.href}>
+              <svg class="ni-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                {f.icon === "code" && <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />}
+                {f.icon === "search" && (
+                  <>
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </>
+                )}
+                {f.icon === "wand" && (
+                  <>
+                    <path d="m15 4 5 5L8 21l-5-5Z" />
+                    <path d="m13 6 5 5" />
+                  </>
+                )}
+                {f.icon === "bug" && (
+                  <>
+                    <rect x="8" y="6" width="8" height="14" rx="4" />
+                    <path d="M19 10h-3M5 10h3M19 14h-3M5 14h3M10 6V4M14 6V4" />
+                  </>
+                )}
+                {f.icon === "layers" && (
+                  <>
+                    <path d="m12 2 9 5-9 5-9-5 9-5Z" />
+                    <path d="m3 12 9 5 9-5M3 17l9 5 9-5" />
+                  </>
+                )}
+                {f.icon === "git" && (
+                  <>
+                    <circle cx="6" cy="6" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <circle cx="6" cy="18" r="3" />
+                    <path d="M6 9v6M18 9a9 9 0 0 1-9 9" />
+                  </>
+                )}
+                {f.icon === "server" && (
+                  <>
+                    <rect x="3" y="4" width="18" height="6" rx="2" />
+                    <rect x="3" y="14" width="18" height="6" rx="2" />
+                    <path d="M7 7h.01M7 17h.01" />
+                  </>
+                )}
+                {f.icon === "puzzle" && (
+                  <path d="M14 4a2 2 0 1 1 4 0v2h2a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H5a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H4V7a1 1 0 0 1 1-1h5V4a2 2 0 0 1 4 0Z" />
+                )}
+              </svg>
+              <h3>
+                <span>{isZh ? f.titleZh : f.titleEn}</span>
+                {f.badge && <span class="ni-new-tag">{f.badge}</span>}
+              </h3>
+              <p>{isZh ? f.descZh : f.descEn}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Plugin Marketplace Preview Strip -->
+    <section id="ecosystem" class="ni-section" style="scroll-margin-top: 72px;">
+      <div class="ni-wrap">
+        <div class="ni-plug-head">
+          <div>
+            <div class="ni-eyebrow">{isZh ? "插件市场" : "PLUGIN MARKETPLACE"}</div>
+            <h2 class="ni-h2">
+              {isZh
+                ? `${pluginCount} 款官方原生插件，生态持续扩展。`
+                : `${pluginCount} official native plugins, and growing.`}
+            </h2>
+            <p class="ni-sub">
+              {isZh
+                ? `来自 ${publisherCount} 位认证发布者的编译型原生插件，涵盖 Database、MybatisX 与 NativeVim。每个 .niplugin 安装包均经 Ed25519 签名校验，基于 nativeext v1 C-ABI 进程内运行。`
+                : `Compiled native plugins from ${publisherCount} verified publisher — including Database, MybatisX, and NativeVim. Every .niplugin package is Ed25519-signed and runs in-process over nativeext v1 C-ABI.`}
+            </p>
+          </div>
+          <a class="ni-btn ni-btn-ghost" href={localizePath("/plugins/", lang)}>
+            {isZh ? "浏览插件市场 →" : "Browse Marketplace →"}
+          </a>
+        </div>
+
+        <div class="ni-plug-grid">
+          {REGISTRY.plugins.map((p) => {
+            const latest = getLatestVersion(p);
+            const iconSrc = sanitizeIconUrl(p.local_icon_url, p.icon_url);
+            return (
+              <a
+                class="ni-plug"
+                href={`${localizePath("/plugins/", lang)}?plugin=${encodeURIComponent(p.id)}`}
+              >
+                <div class:list={["ni-plug-icon", { "is-fallback": !iconSrc }]} data-fallback-letter={p.name.slice(0, 1)}>
+                  {iconSrc ? (
+                    <img
+                      src={iconSrc}
+                      alt={p.name}
+                      width="30"
+                      height="30"
+                      decoding="async"
+                      data-home-plugin-img
+                    />
+                  ) : (
+                    <span>{p.name.slice(0, 1)}</span>
+                  )}
+                </div>
+                <div class="ni-plug-text">
+                  <b>{p.name}</b>
+                  <em>{getCategoryLabel(p.category, lang)} · v{latest?.version}</em>
+                </div>
+              </a>
+            );
+          })}
+
+          <a class="ni-plug" href={localizePath("/plugins/quickstart/", lang)}>
+            <div class="ni-plug-icon is-fallback" style="background: linear-gradient(135deg, #2f66d4, #0d9488);">
+              <span>+</span>
+            </div>
+            <div class="ni-plug-text">
+              <b>{isZh ? "构建你的原生插件" : "Build a Native Plugin"}</b>
+              <em>nativeidea-plugin-sdk {RELEASE.pluginSdkVersion} →</em>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Muscle Memory / Shortcuts Split -->
+    <section class="ni-section">
+      <div class="ni-wrap ni-split">
+        <div>
+          <div class="ni-eyebrow">{isZh ? "肌肉记忆照样好用" : "MUSCLE MEMORY INCLUDED"}</div>
+          <h2 class="ni-h2">
+            {isZh ? "你的快捷键，直接就能用。" : "Your shortcuts already work."}
+          </h2>
+          <p class="ni-sub">
+            {isZh
+              ? "默认键位映射与 IntelliJ IDEA 一致，同时内置 VS Code 与 Eclipse 方案，并支持直接导入 IntelliJ Keymap XML 与 .icls 编辑器配色方案。"
+              : "The default keymap matches IntelliJ IDEA, with built-in VS Code and Eclipse schemes plus direct import for IntelliJ keymap XML and .icls color schemes."}
+          </p>
+          <a class="ni-link" href={localizePath("/guide/migrate/", lang)}>
+            {isZh ? "从其他 IDE 迁移 →" : "Coming from another IDE →"}
+          </a>
+        </div>
+
+        <div class="ni-keys-wrap">
+          <div class="ni-keys-head">
+            <span>{isZh ? "默认 IDEA 键位" : "Default IDEA Keymap"}</span>
+            <div class="ni-os-toggle" role="group" aria-label={isZh ? "切换操作系统快捷键" : "Switch OS shortcuts"}>
+              <button type="button" class="is-on" data-keymap-os="mac">macOS</button>
+              <button type="button" data-keymap-os="win">Windows / Linux</button>
+            </div>
+          </div>
+
+          {shortcuts.map((s) => (
+            <div class="ni-key-row">
+              <span class="ni-key-combo" data-keys-mac>
+                {s.mac.map((k) => <span class="ni-kbd">{k}</span>)}
+              </span>
+              <span class="ni-key-combo" data-keys-win style="display:none;">
+                {s.win.map((k) => <span class="ni-kbd">{k}</span>)}
+              </span>
+              <span>{isZh ? s.zh : s.en}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Closing CTA -->
+    <section class="ni-cta">
+      <div class="ni-hero-glow ni-cta-glow" aria-hidden="true"></div>
+      <div class="ni-wrap ni-cta-inner">
+        <h2 class="ni-h2">
+          {isZh ? "不到半秒，打开项目。" : "Open a project in under 400 ms."}
+        </h2>
+        <p class="ni-sub">
+          {isZh
+            ? "免费开源（Apache 2.0），纯 Go 与 NSGo 原生构建，支持 macOS、Windows 和 Linux。"
+            : "Free and open source under Apache 2.0, built natively in pure Go and NSGo for macOS, Windows, and Linux."}
+        </p>
+        <div class="ni-actions">
+          <a class="ni-btn ni-btn-primary" href={localizePath("/guide/install/", lang)}>
+            {isZh ? `下载 ${RELEASE.tag}` : `Download ${RELEASE.tag}`}
+          </a>
+          <a class="ni-btn ni-btn-ghost" href={localizePath("/guide/quickstart/", lang)}>
+            {isZh ? "快速上手" : "Quickstart"}
+          </a>
+        </div>
+        <p class="ni-disclaimer">
+          {isZh
+            ? "NativeIDEA 为独立开源项目，与 JetBrains 无关联。IntelliJ IDEA 是 JetBrains s.r.o. 的注册商标。"
+            : "NativeIDEA is an independent open-source project not affiliated with JetBrains. IntelliJ IDEA is a trademark of JetBrains s.r.o."}
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll("[data-keymap-os]");
+      var macRows = document.querySelectorAll("[data-keys-mac]");
+      var winRows = document.querySelectorAll("[data-keys-win]");
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var os = btn.getAttribute("data-keymap-os");
+          btns.forEach(function (b) { b.classList.toggle("is-on", b === btn); });
+          macRows.forEach(function (el) { el.style.display = os === "mac" ? "inline-flex" : "none"; });
+          winRows.forEach(function (el) { el.style.display = os === "win" ? "inline-flex" : "none"; });
+        });
+      });
+      document.querySelectorAll("img[data-home-plugin-img]").forEach(function (img) {
+        img.addEventListener("error", function () {
+          var box = img.closest(".ni-plug-icon");
+          if (!box) return;
+          box.replaceChildren();
+          box.classList.add("is-fallback");
+          var s = document.createElement("span");
+          s.textContent = box.getAttribute("data-fallback-letter") || "?";
+          box.appendChild(s);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

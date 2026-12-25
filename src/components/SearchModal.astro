@@ -1,0 +1,296 @@
+---
+import { REGISTRY, getLatestVersion } from "../data/plugins";
+import { localizePath, type Locale } from "../data/navigation";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === "zh";
+
+const pluginSearchItems = REGISTRY.plugins.map((p) => ({
+  id: p.id,
+  name: p.name,
+  version: getLatestVersion(p)?.version ?? "",
+  desc: (isZh && p.description_locales?.["zh-Hans"]) || p.description,
+  href: `${localizePath("/plugins/", lang)}?plugin=${encodeURIComponent(p.id)}`,
+}));
+---
+
+<div
+  class="ni-search-overlay"
+  id="ni-search-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label={isZh ? "全局搜索" : "Global search"}
+  data-lang={lang}
+>
+  <div class="ni-search-modal" id="ni-search-modal">
+    <div class="ni-search-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="ni-search-input"
+        class="ni-search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={isZh ? "搜索文档、语言、快捷键或插件..." : "Search docs, languages, shortcuts, or plugins..."}
+      />
+      <button type="button" class="ni-search-esc" id="ni-search-close">Esc</button>
+    </div>
+
+    <div class="ni-search-results" id="ni-search-results" role="listbox">
+      <div class="ni-search-empty">
+        {isZh ? "输入关键词开始搜索（例如：Services、端点、数据库、Go）" : "Type to search (e.g., Services, Endpoints, Database, Go)"}
+      </div>
+    </div>
+
+    <div class="ni-search-foot">
+      <span>{isZh ? "↑↓ 选择 · ↵ 打开 · Esc 关闭" : "↑↓ Navigate · ↵ Open · Esc Close"}</span>
+      <span>Pagefind</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ pluginSearchItems, isZh, lang }}>
+  (function () {
+    const overlay = document.getElementById("ni-search-overlay");
+    const input = document.getElementById("ni-search-input");
+    const resultsEl = document.getElementById("ni-search-results");
+    const closeBtn = document.getElementById("ni-search-close");
+    if (!overlay || !input || !resultsEl) return;
+
+    let pagefindPromise = null;
+    let selectedIndex = -1;
+    let currentItems = [];
+    let debounceTimer = null;
+
+    function isSafeInternalUrl(url) {
+      return typeof url === "string" && url.startsWith("/") && !url.startsWith("//");
+    }
+
+    function decodeEntities(str) {
+      return String(str)
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, "&");
+    }
+
+    // Safely render Pagefind excerpt allowing ONLY <mark>...</mark> DOM nodes (zero innerHTML).
+    function appendSafeExcerpt(container, rawExcerpt) {
+      const text = String(rawExcerpt || "");
+      const tokenRe = /<mark>([\s\S]*?)<\/mark>/gi;
+      let lastIdx = 0;
+      let m;
+      while ((m = tokenRe.exec(text)) !== null) {
+        if (m.index > lastIdx) {
+          const plain = text.slice(lastIdx, m.index).replace(/<[^>]*>/g, "");
+          container.appendChild(document.createTextNode(decodeEntities(plain)));
+        }
+        const markEl = document.createElement("mark");
+        markEl.textContent = decodeEntities(m[1].replace(/<[^>]*>/g, ""));
+        container.appendChild(markEl);
+        lastIdx = tokenRe.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        const rest = text.slice(lastIdx).replace(/<[^>]*>/g, "");
+        container.appendChild(document.createTextNode(decodeEntities(rest)));
+      }
+    }
+
+    function loadPagefind() {
+      if (!pagefindPromise) {
+        pagefindPromise = import("/pagefind/pagefind.js")
+          .then(async (pf) => {
+            if (pf.init) await pf.init();
+            return pf;
+          })
+          .catch(() => null);
+      }
+      return pagefindPromise;
+    }
+
+    function openModal() {
+      overlay.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      loadPagefind();
+      window.setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 20);
+    }
+
+    function closeModal() {
+      overlay.classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+
+    function sectionFromUrl(url) {
+      const p = url.replace(/^\/zh(?=\/|$)/, "") || "/";
+      if (p === "/plugins/") return isZh ? "插件市场" : "Marketplace";
+      if (p.startsWith("/plugins/")) return isZh ? "插件 SDK" : "Plugins";
+      if (p.startsWith("/languages/")) return isZh ? "语言" : "Languages";
+      if (p.startsWith("/contribute/")) return isZh ? "参与开发" : "Contributing";
+      if (p.startsWith("/changelog/")) return isZh ? "更新日志" : "Changelog";
+      return isZh ? "指南" : "Guides";
+    }
+
+    function renderEmpty(msg) {
+      resultsEl.replaceChildren();
+      const div = document.createElement("div");
+      div.className = "ni-search-empty";
+      div.textContent = msg;
+      resultsEl.appendChild(div);
+    }
+
+    function render(items, query) {
+      const safeItems = items.filter((item) => isSafeInternalUrl(item.url));
+      currentItems = safeItems;
+      selectedIndex = safeItems.length > 0 ? 0 : -1;
+      if (!query.trim()) {
+        renderEmpty(
+          isZh
+            ? "输入关键词开始搜索（例如：Services、端点、数据库、Go）"
+            : "Type to search (e.g., Services, Endpoints, Database, Go)"
+        );
+        return;
+      }
+      if (safeItems.length === 0) {
+        renderEmpty(isZh ? `未找到与 “${query}” 匹配的内容` : `No results for “${query}”`);
+        return;
+      }
+      resultsEl.replaceChildren();
+      safeItems.forEach((item, i) => {
+        const a = document.createElement("a");
+        a.className = i === 0 ? "ni-search-item is-selected" : "ni-search-item";
+        a.setAttribute("href", item.url);
+        a.setAttribute("data-idx", String(i));
+        a.setAttribute("role", "option");
+
+        const head = document.createElement("div");
+        head.className = "ni-search-item-head";
+
+        const badge = document.createElement("span");
+        badge.className = "ni-search-badge";
+        badge.textContent = item.badge;
+        head.appendChild(badge);
+
+        const title = document.createElement("span");
+        title.className = "ni-search-item-title";
+        title.textContent = item.title;
+        head.appendChild(title);
+
+        const excerpt = document.createElement("div");
+        excerpt.className = "ni-search-item-excerpt";
+        if (item.isPlain) {
+          excerpt.textContent = item.excerpt;
+        } else {
+          appendSafeExcerpt(excerpt, item.excerpt);
+        }
+
+        a.appendChild(head);
+        a.appendChild(excerpt);
+        resultsEl.appendChild(a);
+      });
+    }
+
+    function updateSelection() {
+      const nodes = resultsEl.querySelectorAll(".ni-search-item");
+      nodes.forEach((n, i) => {
+        n.classList.toggle("is-selected", i === selectedIndex);
+        if (i === selectedIndex) n.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    async function runSearch(rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) {
+        render([], "");
+        return;
+      }
+      const ql = q.toLowerCase();
+      const matchedPlugins = pluginSearchItems
+        .filter((p) => p.name.toLowerCase().includes(ql) || p.id.toLowerCase().includes(ql) || p.desc.toLowerCase().includes(ql))
+        .map((p) => ({
+          url: p.href,
+          badge: isZh ? "插件" : "Plugin",
+          title: `${p.name} v${p.version}`,
+          excerpt: p.desc.slice(0, 140),
+          isPlain: true,
+        }));
+
+      let docHits = [];
+      const pf = await loadPagefind();
+      if (pf) {
+        const res = await pf.search(q);
+        const top = await Promise.all(res.results.slice(0, 20).map((r) => r.data()));
+        const isCurrentLocale = (u) => (lang === "zh" ? u.startsWith("/zh/") : !u.startsWith("/zh/"));
+        const localeFiltered = top.filter((d) => isCurrentLocale(d.url));
+        const pool = localeFiltered.length > 0 ? localeFiltered : top;
+        docHits = pool.slice(0, 10).map((d) => ({
+          url: d.url,
+          badge: sectionFromUrl(d.url),
+          title: (d.meta && d.meta.title) || d.url,
+          excerpt: d.excerpt || "",
+          isPlain: false,
+        }));
+      }
+
+      const seen = new Set();
+      const merged = [];
+      for (const item of [...matchedPlugins, ...docHits]) {
+        if (!isSafeInternalUrl(item.url) || seen.has(item.url)) continue;
+        seen.add(item.url);
+        merged.push(item);
+      }
+      render(merged.slice(0, 12), q);
+    }
+
+    document.querySelectorAll("[data-open-search]").forEach((btn) => {
+      btn.addEventListener("click", openModal);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    input.addEventListener("input", () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => runSearch(input.value), 90);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (overlay.classList.contains("is-open")) closeModal();
+        else openModal();
+        return;
+      }
+      if (!overlay.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === "ArrowDown" && currentItems.length > 0) {
+        e.preventDefault();
+        selectedIndex = (selectedIndex + 1) % currentItems.length;
+        updateSelection();
+      } else if (e.key === "ArrowUp" && currentItems.length > 0) {
+        e.preventDefault();
+        selectedIndex = (selectedIndex - 1 + currentItems.length) % currentItems.length;
+        updateSelection();
+      } else if (e.key === "Enter" && selectedIndex >= 0 && currentItems[selectedIndex]) {
+        const dest = currentItems[selectedIndex].url;
+        if (isSafeInternalUrl(dest)) {
+          e.preventDefault();
+          window.location.href = dest;
+        }
+      }
+    });
+  })();
+</script>

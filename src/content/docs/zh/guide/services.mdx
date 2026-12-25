@@ -1,0 +1,40 @@
+---
+title: Services 与 Docker
+description: 在 v0.1.5 全面升级的 Services 工具窗口中统一管理 Spring Boot、实时 Actuator、原生 Canvas 性能监控、Docker/Compose、Tomcat 与 HTTP 请求。
+eyebrow: 工具 · v0.1.5 全新升级
+section: guides
+---
+import Callout from "../../../../components/mdx/Callout.astro";
+
+**NativeIDEA `v0.1.5`** 对 **Services 工具窗口**进行了全面重构，将其打造为覆盖本地运行配置、Spring Boot 微服务、Docker/Compose 容器编排、持久化 Tomcat 与 HTTP 请求执行的统一运维工作台。
+
+## 统一双栏服务树架构
+
+- **左侧服务树与树工具栏**：按类型自动分组（Spring Boot、Docker、Docker Compose、Tomcat、HTTP Requests、自定义运行配置），支持启动、调试、停止、重启、筛选与分组视图切换。
+- **分组 Dashboard**：选中任意分组节点即可查看组内所有服务的运行状态、绑定端口、PID、运行时长与快捷控制按钮。
+- **右侧垂直控制台工具条**：集成堆栈跟踪跳转、滚动到底部、自动换行、清空日志、PID 检查、一键 **Thread Dump** 与优雅退出（Graceful Shutdown）。
+
+## Spring Boot 自动路由与实时 Actuator 4 页签
+
+Spring Boot 应用启动时会自动归入 Services 中的 **Spring Boot** 分组。当目标服务启用 Actuator 时，NativeIDEA 直接在服务面板内呈现四个实时页签：
+
+| Actuator 页签 | 实时诊断能力 |
+| --- | --- |
+| **Beans** | 浏览活跃应用上下文中的 Bean 列表、作用域与依赖关系，并跳转源码定义。 |
+| **Health** | 查看整体健康状态及各子组件（数据库、磁盘、Redis、自定义探针）详细指标。 |
+| **Mappings** | 实时列出全部路由映射，与源码方法及 [Endpoints 端点工具窗](/zh/guide/endpoints/) 联动。 |
+| **Environment** | 查看当前激活的 Spring Profiles、属性源优先级与解析后的配置项。 |
+
+## 右侧可折叠原生 Canvas 性能监控抽屉
+
+点击控制台工具条即可展开右侧**性能监控抽屉**，使用 NSGo 原生矢量 Canvas 实时绘制目标进程的 CPU 与内存曲线——无需内嵌任何 WebView 图表库。
+
+## Docker、Compose、Tomcat 与 HTTP 请求
+
+- **Docker 与 Docker Compose**：直接管理本地 Docker 守护进程下的容器、Compose 服务、日志流与生命周期。
+- **持久化 Tomcat**：支持本地 Tomcat 运行配置与部署产物管理，跨重启保留配置状态。
+- **HTTP Requests**：每次执行 `.http` / `.rest` 请求的结果均统一收纳至 Services，支持响应头、正文检索与项目级历史记录。
+
+<Callout type="tip" title="整套 ExpUI 深/浅色矢量图标">
+  Services 配套完整的 ExpUI 深/浅色矢量图标体系，在 Islands Dark 与 Islands Light 主题下均保持清晰一致的视觉层次。
+</Callout>

@@ -1,0 +1,38 @@
+---
+title: Endpoints Explorer
+description: Discover, inspect, test, and navigate HTTP, WebSocket, GraphQL, gRPC, and OpenAPI endpoints across your codebase with the v0.1.5 Endpoints tool window.
+eyebrow: Tools · Upgraded in v0.1.5
+section: guides
+---
+import Callout from "../../../../components/mdx/Callout.astro";
+
+Overhauled in **NativeIDEA `v0.1.5`**, the **Endpoints** tool window provides a unified multi-protocol API discovery and testing workbench across Go, Java/Spring, Python, TypeScript/JS, and schema definitions.
+
+## Multi-Protocol Discovery Engine
+
+NativeIDEA scans your workspace off the UI thread and indexes endpoints across five protocols with a full set of **24 ExpUI dark/light vector icons**:
+
+- **HTTP / REST**: Spring MVC/WebFlux annotations, Go `net/http` / Gin / Echo / Fiber / Chi handlers, Express/FastAPI routes, and more.
+- **WebSocket**: WebSocket endpoint routes and message mappings.
+- **GraphQL**: Local `.graphql` / `.gql` schema queries, mutations, and subscriptions.
+- **gRPC**: `.proto` service RPC definitions.
+- **OpenAPI**: Local OpenAPI 3.x YAML/JSON specifications.
+
+## Master-Detail Split & Four Detail Tabs
+
+Select any endpoint in the filterable grouped tree (filter by module, protocol, HTTP method, or path) to inspect it across four synchronized tabs:
+
+1. **Documentation**: Method, path, path/query parameters, request body schema, and source declaration link.
+2. **HTTP Client (Embedded & Runnable)**: Send live requests directly against the selected endpoint with selectable environments, headers, and instant response inspection.
+3. **OpenAPI 3.0.3**: Live generated OpenAPI 3.0.3 YAML/JSON specification for the selected endpoint.
+4. **Examples**: Ready-to-copy multi-language client snippets (`cURL`, `Go`, `Java`, `Python`, `JavaScript/fetch`).
+
+## Editor & Navigation Integration
+
+- **Editor Gutter Endpoint Menus**: Click the endpoint icon directly in the editor gutter beside any route handler to open in Endpoints, generate an HTTP request, copy full URL, or find usages.
+- **Search Everywhere Endpoints Tab & Go to URL Mapping**: Jump straight to any route by URL path (e.g., `/api/v1/orders`) without remembering the handler filename.
+- **`.http` URL Autocompletion & Find Usages**: Writing requests in `.http` files autocompletes discovered project endpoints, and **Find Usages** locates client calls referencing an endpoint.
+
+<Callout type="info" title="Works Seamlessly with HTTP Client & Services">
+  Requests executed from the Endpoints detail tab share your project's HTTP Client environment files, proxy settings, and Services history.
+</Callout>
