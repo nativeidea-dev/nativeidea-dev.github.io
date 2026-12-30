@@ -8,7 +8,7 @@ section: guides
 ## 托管语言服务器或调试器下载失败
 
 1. 若网络访问 GitHub Releases 受限，请在 **设置 › 外观与行为 › 系统设置 › HTTP 代理** 或 **设置 › 工具 › 下载镜像** 中配置代理或镜像源。
-2. 请确保升级至 **NativeIDEA `v0.1.5`**，该版本已修复 `java-debug`、`jdtls` 与 `groovy` 等全目录下载解析并加固了 Windows `.cmd`/`.bat` 定位。
+2. 请确保升级至 **NativeIDEA `v0.1.6`**，该版本严格隔离了托管 LSP/DAP 目录、新增按项目自动安装与升级（含 `java-analyzer`），并完整包含 `v0.1.5` 对 `java-debug`、`jdtls`、`groovy` 与 Windows `.cmd`/`.bat` 定位的修复。
 
 ## macOS 桌面启动后找不到 `mvn`、`go` 或 `JAVA_HOME`
 

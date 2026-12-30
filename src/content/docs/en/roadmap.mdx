@@ -1,6 +1,6 @@
 ---
 title: Roadmap & Scope
-description: Honest overview of what ships today in NativeIDEA v0.1.5, what is delivered via official native plugins, and what remains deferred.
+description: Honest overview of what ships today in NativeIDEA v0.1.6, what is delivered via official native plugins, and what remains deferred.
 eyebrow: Get Started
 section: guides
 ---
@@ -8,11 +8,11 @@ import Callout from "../../../components/mdx/Callout.astro";
 
 NativeIDEA maintains strict transparency about what ships in the core desktop IDE today versus what is delivered as an official first-party plugin or intentionally deferred.
 
-## Shipped in Core (`v0.1.5`)
+## Shipped in Core (`v0.1.6`)
 
-- **Pure Go + NSGo Workbench**: Islands Light & Dark themes, dockable tool windows with saved layouts, persisted main window bounds, LightEdit, split editors, and `1.39 ms` multi-project tab switching.
-- **Multi-Language Editing & Debugging**: `100` built-in file types, `64` bundled Tree-sitter grammars, `73` managed LSP servers, `12` DAP debuggers, Method Breakpoints, Field Watchpoints, Maven & Gradle Dependency Analyzer, Code Vision, inlay hints, and spell checking.
-- **Services & Endpoints (`v0.1.5`)**: Unified two-pane Services tree with Spring Boot Actuator tabs, Canvas perf monitor drawer, Docker/Compose, persistent Tomcat, and multi-protocol Endpoints (`HTTP`, `WebSocket`, `GraphQL`, `gRPC`, `OpenAPI`) with embedded HTTP Client.
+- **Pure Go + NSGo v0.8.0 Workbench**: Islands Light & Dark themes, dockable tool windows with saved layouts, persisted main window bounds, LightEdit, split editors, and fast multi-project tab switching with rescan isolation.
+- **Multi-Language Editing & Debugging**: `100` built-in file types, `64` bundled Tree-sitter grammars, `73` auto-managed LSP servers (isolated managed directories with background auto-install and upgrades), `12` DAP debuggers, Method Breakpoints, Field Watchpoints, Maven & Gradle Dependency Analyzer, Code Vision, inlay hints, and spell checking.
+- **Services & Endpoints**: Unified two-pane Services tree with Spring Boot Actuator tabs, Canvas perf monitor drawer, Docker/Compose, persistent Tomcat, and grouped multi-protocol Endpoints (`HTTP`, `WebSocket`, `GraphQL`, `gRPC`, `OpenAPI`) with single-click source navigation and embedded HTTP Client.
 - **Git, GitHub & Remote**: Three-way merge, Commit/Push net diffs, gutter inline diff, Blame, Stash/Shelf, Worktrees, GitHub PR/Actions, integrated PTY terminal, and SSH / Dev Containers / WSL remote development via `nativeidea-server`.
 - **Native Plugin Host (`nativeext` v1 / SDK `v0.4.0`)**: Ed25519 signature verification, OS Keychain secrets, zero-key-exposure SSH tunnels, virtualized `DataTable`, virtual documents, and stateful modal dialogs.
 

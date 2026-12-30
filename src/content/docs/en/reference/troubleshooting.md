@@ -8,7 +8,7 @@ section: guides
 ## Managed LSP or Debugger Download Fails
 
 1. Configure **Settings › Appearance & Behavior › System Settings › HTTP Proxy** or **Settings › Tools › Download Mirrors** if GitHub Releases are slow or firewalled on your network.
-2. Upgrade to **NativeIDEA `v0.1.5`**, which fixed asset resolution across `java-debug`, `jdtls`, and `groovy` and hardened Windows `.cmd`/`.bat` executable lookup.
+2. Upgrade to **NativeIDEA `v0.1.6`**, which isolates managed LSP/DAP directories, adds automatic project-aware managed installation and upgrades (including `java-analyzer`), and includes the `v0.1.5` fixes for `java-debug`, `jdtls`, `groovy`, and Windows `.cmd`/`.bat` executable lookup.
 
 ## macOS GUI App Cannot Find `mvn`, `go`, or `JAVA_HOME`
 
