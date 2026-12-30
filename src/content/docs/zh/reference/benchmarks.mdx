@@ -1,6 +1,6 @@
 ---
 title: 实测性能与对比
-description: NativeIDEA 在 Apple M3 Pro 上的真实冷启动与内存基准、与 IntelliJ IDEA 的客观对比以及 v0.1.5 全 6 端安装包体积。
+description: NativeIDEA 在 Apple M3 Pro 上的真实冷启动与内存基准、与 IntelliJ IDEA 的客观对比以及 v0.1.6 全 6 端安装包体积。
 eyebrow: 参考
 section: guides
 ---
@@ -10,12 +10,12 @@ import Callout from "../../../../components/mdx/Callout.astro";
 
 ## 真实硬件实测（Apple Silicon macOS）
 
-基于公开发布的 macOS `arm64` 安装包在 **Apple M3 Pro**、**18 GB 统一内存**、**macOS 27.3**（Build `26C62`）环境实测，并附 `v0.1.5` 多项目 Tab 切换耗时实测：
+冷启动与空闲内存基于公开发布的 **`v0.1.4`** macOS `arm64` 安装包在 **Apple M3 Pro**、**18 GB 统一内存**、**macOS 27.3**（Build `26C62`）环境实测，并附 `v0.1.5` 多项目 Tab 切换耗时实测：
 
 | 测试场景 | 冷启动耗时（5 轮中位数） | 空闲 `ps RSS`（5 轮中位数） | macOS `footprint` 参考 |
 | --- | --- | --- | --- |
-| **空项目 / 欢迎页（Welcome）** | **383.7 ms**（`366.4–700.3 ms`） | **190.1 MiB**（`152.9–190.2 MiB`） | **76 MB** |
-| **打开大型开源 Go 项目**（`1,204` 个 `.go` 文件 / `532,338` 行 Go 代码） | **390.9 ms**（`381.0–451.8 ms`） | **139.5 MiB**（`137.1–149.9 MiB`） | **153 MB** |
+| **空项目 / 欢迎页（Welcome，`v0.1.4`）** | **383.7 ms**（`366.4–700.3 ms`） | **190.1 MiB**（`152.9–190.2 MiB`） | **76 MB** |
+| **打开大型开源 Go 项目（`v0.1.4`）**（`1,204` 个 `.go` 文件 / `532,338` 行 Go 代码） | **390.9 ms**（`381.0–451.8 ms`） | **139.5 MiB**（`137.1–149.9 MiB`） | **153 MB** |
 | **多项目 Tab 切换（`v0.1.5`）** | **1.39 ms**（由 `104.82 ms` 提速 **75.4×**） | — | — |
 
 ### 测量口径说明
@@ -27,12 +27,12 @@ import Callout from "../../../../components/mdx/Callout.astro";
 
 ## 客观对比：NativeIDEA vs IntelliJ IDEA
 
-| 对比维度 | NativeIDEA（`v0.1.5`） | IntelliJ IDEA（`2026.3.2`） |
+| 对比维度 | NativeIDEA（`v0.1.6`） | IntelliJ IDEA（`2026.3.2`） |
 | --- | --- | --- |
 | **架构与运行时** | 纯 Go + NSGo 原生 UI，进程内 Go 后端（`CGO_ENABLED=0`），零 Electron/WebView/JVM | 基于 IntelliJ Platform 与 JetBrains Runtime（JVM） |
-| **macOS `arm64` DMG 体积** | **52.3 MiB**（`54.8 MB`，`v0.1.5`）— **约 1/30** | **1.56 GiB** / `1,597.2 MiB`（`idea-2026.3.2-aarch64.dmg`，Build `263.9005.84`） |
-| **冷启动耗时** | **383.7 ms**（欢迎页）· **390.9 ms**（532k 行 Go 仓） | *未在同机实测* |
-| **内存占用 / 官方要求** | 宿主 `footprint`：**76 MB** / **153 MB**；静默 `ps RSS`：**190.1 MiB** / **139.5 MiB** | 官方要求：**8 GB 总内存；IDE 需 3 GB 可用内存**；10 GB 磁盘空间 |
+| **macOS `arm64` DMG 体积** | **65.6 MiB**（`68.8 MB`，`v0.1.6`）— **约 1/24** | **1.56 GiB** / `1,597.2 MiB`（`idea-2026.3.2-aarch64.dmg`，Build `263.9005.84`） |
+| **冷启动耗时** | **383.7 ms**（欢迎页）· **390.9 ms**（532k 行 Go 仓）*（`v0.1.4` 实测）* | *未在同机实测* |
+| **内存占用 / 官方要求** | 宿主 `footprint`：**76 MB** / **153 MB**；静默 `ps RSS`：**190.1 MiB** / **139.5 MiB** *（`v0.1.4` 实测）* | 官方要求：**8 GB 总内存；IDE 需 3 GB 可用内存**；10 GB 磁盘空间 |
 | **插件体系** | `nativeext` v1 C-ABI + Ed25519 签名原生插件（Database、MybatisX、NativeVim） | 沉淀十余年的数千款 JVM 社区与商业插件 |
 | **许可协议** | **Apache-2.0 全量开源免费**（全 6 端） | 统一安装包（免费核心能力 + Ultimate 商业订阅） |
 
@@ -40,13 +40,13 @@ import Callout from "../../../../components/mdx/Callout.astro";
   IntelliJ IDEA `2026.3.2` 安装包体积取自 JetBrains 官方发布接口，内存与磁盘要求取自 JetBrains 官方安装指南；其冷启动与运行期内存未在同机实测。IntelliJ IDEA 为 JetBrains s.r.o. 的注册商标，NativeIDEA 为独立开源项目。
 </Callout>
 
-## 全 6 端安装包体积（`v0.1.5`）
+## 全 6 端安装包体积（`v0.1.6`）
 
 | 平台 | 架构 | 安装程序 / 打包格式 | 压缩归档 |
 | --- | --- | --- | --- |
-| **macOS** | `arm64` | `.dmg` **52.3 MiB** | `.zip` **62.5 MiB** |
-| **macOS** | `x64` | `.dmg` **56.9 MiB** | `.zip` **66.5 MiB** |
-| **Windows** | `x64` | `-setup.exe` **70.2 MiB** | `.zip` **64.5 MiB** |
-| **Windows** | `arm64` | `-setup.exe` **64.3 MiB** | `.zip` **58.8 MiB** |
-| **Linux** | `x64` | `.AppImage` **66.0 MiB** · `.deb` **64.6 MiB** · `.pkg.tar.gz` **64.6 MiB** | `.tar.gz` **64.1 MiB** |
-| **Linux** | `arm64` | `.AppImage` **62.3 MiB** · `.deb` **60.9 MiB** · `.pkg.tar.gz` **60.9 MiB** | `.tar.gz` **60.1 MiB** |
+| **macOS** | `arm64` | `.dmg` **65.6 MiB**（`68.8 MB`） | `.zip` **63.8 MiB**（`66.9 MB`） |
+| **macOS** | `x64` | `.dmg` **69.5 MiB**（`72.9 MB`） | `.zip` **68.0 MiB**（`71.3 MB`） |
+| **Windows** | `x64` | `-setup.exe` **71.7 MiB**（`75.2 MB`） | `.zip` **65.9 MiB**（`69.1 MB`） |
+| **Windows** | `arm64` | `-setup.exe` **65.6 MiB**（`68.8 MB`） | `.zip` **60.1 MiB**（`63.0 MB`） |
+| **Linux** | `x64` | `.AppImage` **67.5 MiB**（`70.8 MB`）· `.deb` **66.0 MiB**（`69.3 MB`）· `.pkg.tar.gz` **66.0 MiB**（`69.3 MB`） | `.tar.gz` **65.6 MiB**（`68.7 MB`） |
+| **Linux** | `arm64` | `.AppImage` **63.6 MiB**（`66.7 MB`）· `.deb` **62.2 MiB**（`65.2 MB`）· `.pkg.tar.gz` **62.2 MiB**（`65.2 MB`） | `.tar.gz` **61.4 MiB**（`64.3 MB`） |

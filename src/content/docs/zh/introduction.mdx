@@ -13,12 +13,12 @@ NativeIDEA 面向熟悉 IntelliJ IDEA 工作流的开发者——完整保留随
 ## 为什么选择 NativeIDEA
 
 - **纯原生轻量架构**：通过 NSGo 直接调用操作系统原生控件绘制界面，并在进程内运行 Go 项目后端。无 Electron/Chromium 进程树、无 WebView、无 JVM 堆内存开销。
-- **亚 400 ms 冷启动**：Apple Silicon macOS 实测欢迎页冷启动 **383.7 ms**，打开 53.2 万行 Go 仓库仅需 **390.9 ms**；宿主物理内存 **76 MB – 153 MB**；`v0.1.5` 多项目 Tab 切换仅 **1.39 ms**（`75.4×` 提速）。
+- **亚 400 ms 冷启动**：`v0.1.4` Apple Silicon macOS 实测欢迎页冷启动 **383.7 ms**，打开 53.2 万行 Go 仓库仅需 **390.9 ms**；宿主物理内存 **76 MB – 153 MB**（空闲 `ps RSS` `190.1 MiB` / `139.5 MiB`）；`v0.1.5` 多项目 Tab 切换仅 **1.39 ms**（`75.4×` 提速）。
 - **开箱支持 60+ 编程语言**：内置 **100 种文件类型**、**64 套 Tree-sitter 语法**、**73 款托管 LSP 语言服务器**与 **12 款 DAP 调试适配器**，支持按需一键安装。
 - **单窗口完整 IDE 能力**：内置 Services 与 Spring Boot Actuator、多协议 Endpoints（`HTTP`/`WebSocket`/`GraphQL`/`gRPC`/`OpenAPI`）、Git 三方合并与净变更 Push 审查、原生 PTY 终端、SSH/开发容器/WSL 远程开发，以及 Ed25519 签名原生插件生态。
 
-<Callout type="tip" title="v0.1.5 核心亮点">
-  NativeIDEA `v0.1.5` 全面升级了 **Services** 与 **Endpoints** 工具窗口，将多项目 Tab 切换延迟由 `104.82 ms` 降至 `1.39 ms`，新增主窗口位置与尺寸跨重启/更新持久化、托管 LSP/DAP 资产解析安全加固以及跨 Merge Commit 的精准 Push 净变更。
+<Callout type="tip" title="v0.1.6 核心亮点">
+  NativeIDEA `v0.1.6` 升级至 **NSGo v0.8.0**，新增按项目自动安装与会话安全升级托管 LSP/DAP 工具链（严格隔离托管目录并接入 `java-analyzer`）、合并插件导航目标与 LSP 引用的统一行内选择浮窗、Endpoints 默认分组与单击跳转源码、大型多项目标签页切换重扫隔离、Windows 后台子进程弹窗抑制，并精细打磨 Git Log、Services 与编辑器悬停浮窗。
 </Callout>
 
 ## 官方原生插件生态
@@ -32,13 +32,13 @@ NativeIDEA 基于 NSGo 版本化 `nativeext` v1 C-ABI 进程内加载编译型�
 ## 下一步
 
 <CardGroup>
-  <Card title="安装与下载（v0.1.5）" href="/zh/guide/install/">
+  <Card title="安装与下载（v0.1.6）" href="/zh/guide/install/">
     macOS 通过 Homebrew Cask 一键安装，或直接下载 macOS / Windows / Linux 全 6 端安装包。
   </Card>
   <Card title="快速上手" href="/zh/guide/quickstart/">
     几分钟内打开项目、使用双按 Shift 随处搜索、安装语言服务器并启动调试。
   </Card>
-  <Card title="Services 与 Endpoints（v0.1.5）" href="/zh/guide/services/">
+  <Card title="Services 与 Endpoints" href="/zh/guide/services/">
     了解 Spring Boot Actuator 4 页签、Canvas 性能监控抽屉、Docker/Tomcat 与多协议端点工作台。
   </Card>
   <Card title="实测性能与对比" href="/zh/reference/benchmarks/">

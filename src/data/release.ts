@@ -19,15 +19,15 @@ export interface PlatformDownloads {
 }
 
 export const RELEASE = {
-  version: "0.1.5",
-  tag: "v0.1.5",
-  date: "2026-12-25",
+  version: "0.1.6",
+  tag: "v0.1.6",
+  date: "2026-12-30",
   siteUrl: "https://nativeidea-dev.github.io",
   repoUrl: "https://github.com/nativeidea-dev/nativeidea",
-  releasesUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.5",
+  releasesUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.6",
   allReleasesUrl: "https://github.com/nativeidea-dev/nativeidea/releases",
-  downloadBase: "https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.5",
-  checksumsUrl: "https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.5/checksums.txt",
+  downloadBase: "https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.6",
+  checksumsUrl: "https://github.com/nativeidea-dev/nativeidea/releases/download/v0.1.6/checksums.txt",
   homebrewCmd: "brew install --cask nativeidea-dev/tap/nativeidea",
   pluginsIndexUrl: "https://raw.githubusercontent.com/nativeidea-dev/nativeidea-plugins/main/index.json",
   pluginSdkVersion: "v0.4.0",
@@ -50,11 +50,11 @@ export const RELEASE = {
     tabSwitchBeforeMs: "104.82",
     tabSwitchAfterMs: "1.39",
     tabSwitchSpeedup: "75.4×",
-    macosArm64DmgMiB: "52.3",
-    macosArm64DmgMB: "54.8",
+    macosArm64DmgMiB: "65.6",
+    macosArm64DmgMB: "68.8",
     ideaDmgGiB: "1.56",
     ideaDmgMiB: "1,597.2",
-    ideaDmgRatio: "~30.5×",
+    ideaDmgRatio: "~24×",
   },
   counts: {
     fileTypes: 100,
@@ -76,8 +76,8 @@ export const PLATFORMS: PlatformDownloads[] = [
     descEn: "Native arm64 bundle with ML-DSA-65 + Ed25519 signed auto-updates.",
     descZh: "原生 arm64 应用包，内置 ML-DSA-65 + Ed25519 签名自动更新。",
     assets: [
-      { labelEn: ".dmg Installer", labelZh: ".dmg 安装镜像", filename: "nativeidea-0.1.5-macos-arm64.dmg", sizeMiB: "52.3 MiB", sizeBytes: 54837760 },
-      { labelEn: ".zip Archive", labelZh: ".zip 压缩包", filename: "NativeIDEA-0.1.5-macos-arm64.zip", sizeMiB: "62.5 MiB", sizeBytes: 65489961 },
+      { labelEn: ".dmg Installer", labelZh: ".dmg 安装镜像", filename: "nativeidea-0.1.6-macos-arm64.dmg", sizeMiB: "65.6 MiB", sizeBytes: 68790747 },
+      { labelEn: ".zip Archive", labelZh: ".zip 压缩包", filename: "NativeIDEA-0.1.6-macos-arm64.zip", sizeMiB: "63.8 MiB", sizeBytes: 66915111 },
     ],
   },
   {
@@ -90,8 +90,8 @@ export const PLATFORMS: PlatformDownloads[] = [
     descEn: "Native x86_64 bundle with signed auto-updates.",
     descZh: "原生 x86_64 应用包，内置签名校验自动更新。",
     assets: [
-      { labelEn: ".dmg Installer", labelZh: ".dmg 安装镜像", filename: "nativeidea-0.1.5-macos-x64.dmg", sizeMiB: "56.9 MiB", sizeBytes: 59706880 },
-      { labelEn: ".zip Archive", labelZh: ".zip 压缩包", filename: "NativeIDEA-0.1.5-macos-x64.zip", sizeMiB: "66.5 MiB", sizeBytes: 69772095 },
+      { labelEn: ".dmg Installer", labelZh: ".dmg 安装镜像", filename: "nativeidea-0.1.6-macos-x64.dmg", sizeMiB: "69.5 MiB", sizeBytes: 72898853 },
+      { labelEn: ".zip Archive", labelZh: ".zip 压缩包", filename: "NativeIDEA-0.1.6-macos-x64.zip", sizeMiB: "68.0 MiB", sizeBytes: 71329122 },
     ],
   },
   {
@@ -104,8 +104,8 @@ export const PLATFORMS: PlatformDownloads[] = [
     descEn: "Native desktop setup wizard or portable zip package.",
     descZh: "提供标准安装向导与绿色便携版压缩包。",
     assets: [
-      { labelEn: "-setup.exe Installer", labelZh: "-setup.exe 安装包", filename: "nativeidea-0.1.5-windows-x64-setup.exe", sizeMiB: "70.2 MiB", sizeBytes: 73651142 },
-      { labelEn: ".zip Portable", labelZh: ".zip 便携版", filename: "NativeIDEA-0.1.5-windows-x64.zip", sizeMiB: "64.5 MiB", sizeBytes: 67612264 },
+      { labelEn: "-setup.exe Installer", labelZh: "-setup.exe 安装包", filename: "nativeidea-0.1.6-windows-x64-setup.exe", sizeMiB: "71.7 MiB", sizeBytes: 75163458 },
+      { labelEn: ".zip Portable", labelZh: ".zip 便携版", filename: "NativeIDEA-0.1.6-windows-x64.zip", sizeMiB: "65.9 MiB", sizeBytes: 69096397 },
     ],
   },
   {
@@ -118,8 +118,8 @@ export const PLATFORMS: PlatformDownloads[] = [
     descEn: "Native ARM64 Windows setup wizard or portable archive.",
     descZh: "原生 ARM64 Windows 安装向导与便携压缩包。",
     assets: [
-      { labelEn: "-setup.exe Installer", labelZh: "-setup.exe 安装包", filename: "nativeidea-0.1.5-windows-arm64-setup.exe", sizeMiB: "64.3 MiB", sizeBytes: 67392596 },
-      { labelEn: ".zip Portable", labelZh: ".zip 便携版", filename: "NativeIDEA-0.1.5-windows-arm64.zip", sizeMiB: "58.8 MiB", sizeBytes: 61641321 },
+      { labelEn: "-setup.exe Installer", labelZh: "-setup.exe 安装包", filename: "nativeidea-0.1.6-windows-arm64-setup.exe", sizeMiB: "65.6 MiB", sizeBytes: 68793210 },
+      { labelEn: ".zip Portable", labelZh: ".zip 便携版", filename: "NativeIDEA-0.1.6-windows-arm64.zip", sizeMiB: "60.1 MiB", sizeBytes: 62998843 },
     ],
   },
   {
@@ -132,10 +132,10 @@ export const PLATFORMS: PlatformDownloads[] = [
     descEn: "AppImage, Debian/Ubuntu .deb, Arch .pkg.tar.gz, and tarball.",
     descZh: "提供 AppImage、Debian/Ubuntu .deb、Arch .pkg.tar.gz 与独立归档包。",
     assets: [
-      { labelEn: ".AppImage", labelZh: ".AppImage", filename: "nativeidea-0.1.5-linux-x64.AppImage", sizeMiB: "66.0 MiB", sizeBytes: 69249528 },
-      { labelEn: ".deb Package", labelZh: ".deb 安装包", filename: "nativeidea-0.1.5-linux-x64.deb", sizeMiB: "64.6 MiB", sizeBytes: 67742566 },
-      { labelEn: ".pkg.tar.gz (Arch)", labelZh: ".pkg.tar.gz (Arch)", filename: "nativeidea-0.1.5-linux-x64.pkg.tar.gz", sizeMiB: "64.6 MiB", sizeBytes: 67744021 },
-      { labelEn: ".tar.gz Archive", labelZh: ".tar.gz 压缩包", filename: "NativeIDEA-0.1.5-linux-x64.tar.gz", sizeMiB: "64.1 MiB", sizeBytes: 67216374 },
+      { labelEn: ".AppImage", labelZh: ".AppImage", filename: "nativeidea-0.1.6-linux-x64.AppImage", sizeMiB: "67.5 MiB", sizeBytes: 70814200 },
+      { labelEn: ".deb Package", labelZh: ".deb 安装包", filename: "nativeidea-0.1.6-linux-x64.deb", sizeMiB: "66.0 MiB", sizeBytes: 69256190 },
+      { labelEn: ".pkg.tar.gz (Arch)", labelZh: ".pkg.tar.gz (Arch)", filename: "nativeidea-0.1.6-linux-x64.pkg.tar.gz", sizeMiB: "66.0 MiB", sizeBytes: 69257600 },
+      { labelEn: ".tar.gz Archive", labelZh: ".tar.gz 压缩包", filename: "NativeIDEA-0.1.6-linux-x64.tar.gz", sizeMiB: "65.6 MiB", sizeBytes: 68739946 },
     ],
   },
   {
@@ -148,10 +148,10 @@ export const PLATFORMS: PlatformDownloads[] = [
     descEn: "AppImage, Debian/Ubuntu .deb, Arch .pkg.tar.gz, and tarball.",
     descZh: "提供 AppImage、Debian/Ubuntu .deb、Arch .pkg.tar.gz 与独立归档包。",
     assets: [
-      { labelEn: ".AppImage", labelZh: ".AppImage", filename: "nativeidea-0.1.5-linux-arm64.AppImage", sizeMiB: "62.3 MiB", sizeBytes: 65317384 },
-      { labelEn: ".deb Package", labelZh: ".deb 安装包", filename: "nativeidea-0.1.5-linux-arm64.deb", sizeMiB: "60.9 MiB", sizeBytes: 63837778 },
-      { labelEn: ".pkg.tar.gz (Arch)", labelZh: ".pkg.tar.gz (Arch)", filename: "nativeidea-0.1.5-linux-arm64.pkg.tar.gz", sizeMiB: "60.9 MiB", sizeBytes: 63837935 },
-      { labelEn: ".tar.gz Archive", labelZh: ".tar.gz 压缩包", filename: "NativeIDEA-0.1.5-linux-arm64.tar.gz", sizeMiB: "60.1 MiB", sizeBytes: 62972151 },
+      { labelEn: ".AppImage", labelZh: ".AppImage", filename: "nativeidea-0.1.6-linux-arm64.AppImage", sizeMiB: "63.6 MiB", sizeBytes: 66734600 },
+      { labelEn: ".deb Package", labelZh: ".deb 安装包", filename: "nativeidea-0.1.6-linux-arm64.deb", sizeMiB: "62.2 MiB", sizeBytes: 65231912 },
+      { labelEn: ".pkg.tar.gz (Arch)", labelZh: ".pkg.tar.gz (Arch)", filename: "nativeidea-0.1.6-linux-arm64.pkg.tar.gz", sizeMiB: "62.2 MiB", sizeBytes: 65231773 },
+      { labelEn: ".tar.gz Archive", labelZh: ".tar.gz 压缩包", filename: "NativeIDEA-0.1.6-linux-arm64.tar.gz", sizeMiB: "61.4 MiB", sizeBytes: 64347560 },
     ],
   },
 ];

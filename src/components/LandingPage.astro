@@ -26,10 +26,11 @@ const publisherCount = Object.keys(REGISTRY.publishers || {}).length;
 const features = [
   {
     icon: "code",
+    badge: "v0.1.6",
     titleEn: "60+ Languages",
     titleZh: "60+ 编程语言",
-    descEn: `${RELEASE.counts.fileTypes} file types, ${RELEASE.counts.treeSitterGrammars} bundled Tree-sitter grammars, ${RELEASE.counts.lspServers} managed LSP servers, and ${RELEASE.counts.dapAdapters} DAP debuggers.`,
-    descZh: `${RELEASE.counts.fileTypes} 种文件类型、${RELEASE.counts.treeSitterGrammars} 套内置 Tree-sitter 语法、${RELEASE.counts.lspServers} 款托管语言服务器与 ${RELEASE.counts.dapAdapters} 款 DAP 调试器。`,
+    descEn: `${RELEASE.counts.fileTypes} file types, ${RELEASE.counts.treeSitterGrammars} bundled Tree-sitter grammars, ${RELEASE.counts.lspServers} auto-managed LSP servers, and ${RELEASE.counts.dapAdapters} DAP debuggers.`,
+    descZh: `${RELEASE.counts.fileTypes} 种文件类型、${RELEASE.counts.treeSitterGrammars} 套内置 Tree-sitter 语法、${RELEASE.counts.lspServers} 款自动托管 LSP 与 ${RELEASE.counts.dapAdapters} 款 DAP 调试器。`,
     href: localizePath("/languages/", lang),
   },
   {
@@ -58,11 +59,10 @@ const features = [
   },
   {
     icon: "layers",
-    badge: "v0.1.5",
     titleEn: "Services & Endpoints",
     titleZh: "Services 与 Endpoints",
-    descEn: "Unified Services tree with Spring Boot Actuator & Canvas perf monitor, plus multi-protocol HTTP/WS/GraphQL/gRPC/OpenAPI Endpoints.",
-    descZh: "统一双栏 Services 树（Spring Boot Actuator、Canvas 监控、Docker/Tomcat）与多协议 Endpoints 端点工作台。",
+    descEn: "Unified Services tree with Spring Boot Actuator & Canvas perf monitor, plus grouped multi-protocol Endpoints with single-click navigation.",
+    descZh: "统一双栏 Services 树（Spring Boot Actuator、Canvas 监控、Docker/Tomcat）与默认分组、单击跳转的多协议 Endpoints 工作台。",
     href: localizePath("/guide/services/", lang),
   },
   {
@@ -216,50 +216,50 @@ const shortcuts = [
         </h2>
         <p class="ni-sub">
           {isZh
-            ? `在 ${b.hardwareZh} 实测公开发布的 macOS arm64 应用包（5 轮独立冷启动中位数），涵盖欢迎页、${b.goRepoLoc} 行 Go 仓库（${b.goRepoFiles} 文件）与 ${RELEASE.tag} 多项目切换。`
-            : `Measured on ${b.hardwareEn} using the published macOS arm64 release bundle (5-run fresh-process medians) across Welcome, a ${b.goRepoLoc}-LOC Go repository (${b.goRepoFiles} files), and ${RELEASE.tag} tab switching.`}
+            ? `冷启动与空闲内存基于 ${b.measuredOn} 公开发布的 macOS arm64 应用包在 ${b.hardwareZh} 实测（5 轮独立冷启动中位数），涵盖欢迎页与 ${b.goRepoLoc} 行 Go 仓库（${b.goRepoFiles} 文件）；安装包体积按 ${RELEASE.tag} GitHub Release 实时核验。`
+            : `Cold startup and idle memory measured on ${b.measuredOn} (${b.hardwareEn}, published macOS arm64 bundle, 5-run fresh-process medians) across Welcome and a ${b.goRepoLoc}-LOC Go repository (${b.goRepoFiles} files); installer size verified on ${RELEASE.tag}.`}
         </p>
 
         <div class="ni-stats">
           <div class="ni-stat">
             <div class="ni-stat-num">{b.welcomeColdStartMs}<small>ms</small></div>
-            <div class="ni-stat-label">{isZh ? "欢迎页冷启动" : "Cold startup (Welcome)"}</div>
+            <div class="ni-stat-label">{isZh ? `欢迎页冷启动（${b.measuredOn} 实测）` : `Cold startup (${b.measuredOn} Welcome)`}</div>
             <div class="ni-bar"><span style="width:22%"></span></div>
             <div class="ni-stat-vs">
-              {isZh ? `532k 行 Go 项目：${b.goRepoColdStartMs} ms` : `532k-LOC Go repo: ${b.goRepoColdStartMs} ms`}
+              {isZh ? `532k 行 Go 项目：${b.goRepoColdStartMs} ms（${b.measuredOn}）` : `532k-LOC Go repo: ${b.goRepoColdStartMs} ms (${b.measuredOn})`}
             </div>
           </div>
 
           <div class="ni-stat">
             <div class="ni-stat-num">{b.welcomeFootprintMB}<small>MB</small></div>
-            <div class="ni-stat-label">{isZh ? "宿主物理内存（footprint）" : "Host physical footprint"}</div>
+            <div class="ni-stat-label">{isZh ? `宿主物理内存（${b.measuredOn} footprint）` : `Host footprint (${b.measuredOn})`}</div>
             <div class="ni-bar"><span style="width:12%"></span></div>
             <div class="ni-stat-vs">
               {isZh
-                ? `532k 行 Go 项目：${b.goRepoFootprintMB} MB（RSS ${b.goRepoRssMiB} MiB）`
-                : `532k-LOC Go repo: ${b.goRepoFootprintMB} MB (RSS ${b.goRepoRssMiB} MiB)`}
+                ? `532k 行 Go：${b.goRepoFootprintMB} MB（RSS ${b.goRepoRssMiB} MiB；欢迎页 ${b.welcomeRssMiB} MiB）`
+                : `532k-LOC Go: ${b.goRepoFootprintMB} MB (RSS ${b.goRepoRssMiB} MiB; Welcome ${b.welcomeRssMiB} MiB)`}
             </div>
           </div>
 
           <div class="ni-stat">
             <div class="ni-stat-num">{b.tabSwitchAfterMs}<small>ms</small></div>
-            <div class="ni-stat-label">{isZh ? "多项目 Tab 切换（v0.1.5）" : "Multi-project tab switch"}</div>
+            <div class="ni-stat-label">{isZh ? "多项目 Tab 切换（v0.1.5 实测）" : "Multi-project tab switch (v0.1.5)"}</div>
             <div class="ni-bar"><span style="width:6%"></span></div>
             <div class="ni-stat-vs">
               {isZh
                 ? `${b.tabSwitchSpeedup} 提速（由 ${b.tabSwitchBeforeMs} ms 优化）`
-                : `${b.tabSwitchSpeedup} faster in v0.1.5 (from ${b.tabSwitchBeforeMs} ms)`}
+                : `${b.tabSwitchSpeedup} faster (from ${b.tabSwitchBeforeMs} ms)`}
             </div>
           </div>
 
           <div class="ni-stat">
             <div class="ni-stat-num">{b.macosArm64DmgMiB}<small>MiB</small></div>
-            <div class="ni-stat-label">{isZh ? "macOS arm64 DMG 体积" : "macOS arm64 DMG size"}</div>
+            <div class="ni-stat-label">{isZh ? `macOS arm64 DMG 体积（${RELEASE.tag}）` : `macOS arm64 DMG size (${RELEASE.tag})`}</div>
             <div class="ni-bar"><span style="width:5%"></span></div>
             <div class="ni-stat-vs">
               {isZh
-                ? `约为 IntelliJ IDEA 2026.3.2（${b.ideaDmgGiB} GiB）的 1/30`
-                : `${b.ideaDmgRatio} smaller than IntelliJ IDEA (${b.ideaDmgGiB} GiB)`}
+                ? `约 1/24（对比 IntelliJ IDEA 2026.3.2：${b.ideaDmgGiB} GiB）`
+                : `${b.ideaDmgRatio} smaller than IntelliJ IDEA 2026.3.2 (${b.ideaDmgGiB} GiB)`}
             </div>
           </div>
         </div>
@@ -267,12 +267,12 @@ const shortcuts = [
         <p class="ni-footnote">
           {isZh ? (
             <>
-              统计对象为 NativeIDEA 主 IDE 进程（外部语言服务器如 <code>gopls</code> 运行在独立子进程中）。IntelliJ IDEA 启动与运行期内存未在同机实测，绝不编造数据。
+              冷启动与空闲内存数据基于 {b.measuredOn} 实测 NativeIDEA 主 IDE 进程（外部语言服务器如 <code>gopls</code> 运行在独立子进程中），{RELEASE.tag} 体积（{b.macosArm64DmgMiB} MiB / {b.macosArm64DmgMB} MB）取自 GitHub Releases。IntelliJ IDEA 启动与运行期内存未在同机实测，绝不编造数据。
               <a href={localizePath("/reference/benchmarks/", lang)}>查看完整测试口径、对比表与 6 端体积 →</a>
             </>
           ) : (
             <>
-              Measurements cover the main NativeIDEA IDE host process (external LSPs such as <code>gopls</code> run as separate child processes). IntelliJ IDEA runtime figures are never fabricated.{" "}
+              Cold startup and idle memory figures are measured on {b.measuredOn} for the main NativeIDEA IDE host process (external LSPs such as <code>gopls</code> run as separate child processes); {RELEASE.tag} installer size ({b.macosArm64DmgMiB} MiB / {b.macosArm64DmgMB} MB) is verified from GitHub Releases. IntelliJ IDEA runtime figures are never fabricated.{" "}
               <a href={localizePath("/reference/benchmarks/", lang)}>View full methodology, comparison table &amp; package sizes →</a>
             </>
           )}

@@ -28,6 +28,47 @@ interface ReleaseItem {
 
 const releases: ReleaseItem[] = [
   {
+    id: "v0-1-6",
+    version: "v0.1.6",
+    date: "2026-12-29",
+    tagUrl: "https://github.com/nativeidea-dev/nativeidea/releases/tag/v0.1.6",
+    compareUrl: "https://github.com/nativeidea-dev/nativeidea/compare/v0.1.5...v0.1.6",
+    summaryEn: "Upgraded to NSGo v0.8.0, added project-aware automatic installation and session-safe upgrades for managed LSP/DAP toolchains, unified inline navigation chooser merging plugin targets and LSP usages, Endpoints default grouping with single-click navigation, large multi-project tab-switch rescan isolation, and Windows subprocess popup suppression.",
+    summaryZh: "升级至 NSGo v0.8.0，新增按项目自动安装与会话安全升级托管 LSP/DAP 工具链、合并插件导航目标与 LSP 引用的统一行内选择浮窗、Endpoints 默认分组与单击跳转源码、大型多项目标签页切换重扫隔离，以及 Windows 子进程控制台弹窗抑制与 Git Log/Services 细节打磨。",
+    sections: [
+      {
+        labelEn: "Added",
+        labelZh: "新增",
+        itemsEn: [
+          "Automatic Managed LSP & Debugger Installation and Upgrades: project-aware background auto-installation of missing language servers and debuggers alongside session-safe automatic upgrades across macOS, Windows, and Linux.",
+          "Unified Inline Navigation Chooser: merges plugin-contributed navigation targets and LSP usages into a virtualized inline chooser popup with lifecycle/security hardening and Go fallback.",
+          "Endpoints Default Grouping & Single-Click Source Navigation: default hierarchical grouping in the Endpoints tool window and single-click navigation directly to source declarations.",
+        ],
+        itemsZh: [
+          "托管语言服务器与调试器自动安装与升级：支持面向项目的后台自动安装缺失 LSP/DAP 工具，并跨 macOS、Windows 与 Linux 实现会话安全的自动升级。",
+          "统一行内导航选择浮窗：将插件贡献的导航目标与 LSP 引用合并至虚拟化行内浮窗，加固生命周期与安全性并提供 Go 兜底。",
+          "Endpoints 默认层级分组与单击跳转源码：为 Endpoints 工具窗口新增默认层级分组，支持单击端点直接跳转至对应源码声明。",
+        ],
+      },
+      {
+        labelEn: "Changed & Fixed",
+        labelZh: "改进与修复",
+        itemsEn: [
+          "NSGo v0.8.0 Upgrade: adopted semantic ThemeColor tokens, in-place *Func props, ResizablePanelGroup HandleStyleOf styling across all splitters, OnAuxClick middle-click handling, terminal CopyOnSelect, DataTable CellRangeSelect, macOS WindowFocused menu bar handling, and DecorationZigzag diagnostic underlines.",
+          "Large Multi-Project Tab Switching & Rescan Isolation: eliminated tab-switch lag, decoration churn, and background rescan storms via per-tree editor/toolbar state scoping and memoized Endpoints, keymap, and LSP lookups.",
+          "Windows Subprocess Popup Suppression & Workbench Feedback: prevented stray console/Windows Terminal flashes on background subprocesses, removed disruptive top editor banners in favor of status notifications, and fixed editor hover popup flicker and viewport-edge placement.",
+          "Git Log, Services & Managed Toolchain Isolation: refined Git Log layout/branch tree/graph/pagination scroll reset, preserved unchanged Local Changes diff views, polished Services running/stopped states, isolated managed LSP/DAP discovery with java-analyzer GitHub release install, and hid idle bottom plugin stripe icons.",
+        ],
+        itemsZh: [
+          "升级 NSGo v0.8.0：全面采用语义化 ThemeColor 令牌、就地 *Func 属性、全量分割条 HandleStyleOf 样式、OnAuxClick 中键事件、终端 CopyOnSelect、DataTable 选区、macOS 多窗口菜单栏处理与 DecorationZigzag 诊断波浪线。",
+          "大型多项目标签页切换优化与重扫隔离：按项目树隔离编辑器/工具栏状态并记忆化 Endpoints、Keymap 与 LSP 查找，消除切回大型保活项目时的卡顿与后台重扫风暴。",
+          "Windows 子进程弹窗抑制与编辑器反馈统一：阻止 Windows 后台子进程闪现控制台/终端窗口，移除编辑器标签栏上方横幅并统一至状态栏通知，同时修复悬停浮窗闪烁与视口边界裁切。",
+          "Git Log、Services 与托管工具链隔离：打磨 Git Log 布局/分支树/图谱/分页归顶与 Local Changes 防重建，完善 Services 运行/停止态视觉，严格隔离托管 LSP/DAP 目录并接入 java-analyzer 托管安装，隐藏空闲插件底栏图标。",
+        ],
+      },
+    ],
+  },
+  {
     id: "v0-1-5",
     version: "v0.1.5",
     date: "2026-12-25",

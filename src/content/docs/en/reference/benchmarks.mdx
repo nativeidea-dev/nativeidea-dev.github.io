@@ -1,6 +1,6 @@
 ---
 title: Benchmarks & Comparison
-description: Verified Apple M3 Pro startup and memory measurements for NativeIDEA, transparent side-by-side comparison with IntelliJ IDEA, and v0.1.5 6-platform package sizes.
+description: Verified Apple M3 Pro startup and memory measurements for NativeIDEA, transparent side-by-side comparison with IntelliJ IDEA, and v0.1.6 6-platform package sizes.
 eyebrow: Reference
 section: guides
 ---
@@ -10,12 +10,12 @@ Every number on this page is either directly measured on real hardware for Nativ
 
 ## Measured Performance (Apple Silicon macOS)
 
-Measured on the published macOS `arm64` release bundle on **Apple M3 Pro**, **18 GB unified memory**, **macOS 27.3** (Build `26C62`), plus `v0.1.5` multi-project tab-switching instrumentation:
+Cold startup and idle memory were measured on the published **`v0.1.4`** macOS `arm64` release bundle on **Apple M3 Pro**, **18 GB unified memory**, **macOS 27.3** (Build `26C62`), alongside `v0.1.5` multi-project tab-switching instrumentation:
 
 | Scenario | Cold Startup (Median, 5 runs) | Idle `ps RSS` (Median, 5 runs) | macOS `footprint` Ref. |
 | --- | --- | --- | --- |
-| **Welcome / Empty Window** | **383.7 ms** (`366.4–700.3 ms`) | **190.1 MiB** (`152.9–190.2 MiB`) | **76 MB** |
-| **Open Go Project** (`1,204` `.go` files / `532,338` Go LOC, `app.go` open) | **390.9 ms** (`381.0–451.8 ms`) | **139.5 MiB** (`137.1–149.9 MiB`) | **153 MB** |
+| **Welcome / Empty Window (`v0.1.4`)** | **383.7 ms** (`366.4–700.3 ms`) | **190.1 MiB** (`152.9–190.2 MiB`) | **76 MB** |
+| **Open Go Project (`v0.1.4`)** (`1,204` `.go` files / `532,338` Go LOC, `app.go` open) | **390.9 ms** (`381.0–451.8 ms`) | **139.5 MiB** (`137.1–149.9 MiB`) | **153 MB** |
 | **Multi-Project Tab Switch (`v0.1.5`)** | **1.39 ms** (`75.4×` faster, down from `104.82 ms`) | — | — |
 
 ### Measurement Methodology
@@ -27,12 +27,12 @@ Measured on the published macOS `arm64` release bundle on **Apple M3 Pro**, **18
 
 ## Side-by-Side Comparison: NativeIDEA vs IntelliJ IDEA
 
-| Dimension | NativeIDEA (`v0.1.5`) | IntelliJ IDEA (`2026.3.2`) |
+| Dimension | NativeIDEA (`v0.1.6`) | IntelliJ IDEA (`2026.3.2`) |
 | --- | --- | --- |
 | **Architecture & Runtime** | Pure Go + NSGo native UI, in-process Go backend (`CGO_ENABLED=0`) — zero Electron, WebView, or JVM | JVM-based IntelliJ Platform running on JetBrains Runtime (JVM) |
-| **macOS `arm64` DMG Size** | **52.3 MiB** (`54.8 MB`, `v0.1.5`) — **~30.5× smaller** | **1.56 GiB** / `1,597.2 MiB` (`idea-2026.3.2-aarch64.dmg`, Build `263.9005.84`) |
-| **Cold Startup** | **383.7 ms** (Welcome) · **390.9 ms** (532k-LOC Go repo) | *Not measured on this host* |
-| **Memory / Official RAM Req.** | Host `footprint`: **76 MB** / **153 MB**; idle `ps RSS`: **190.1 MiB** / **139.5 MiB** | Official requirement: **8 GB total RAM; 3 GB available for IDE**; 10 GB disk |
+| **macOS `arm64` DMG Size** | **65.6 MiB** (`68.8 MB`, `v0.1.6`) — **~24× smaller** | **1.56 GiB** / `1,597.2 MiB` (`idea-2026.3.2-aarch64.dmg`, Build `263.9005.84`) |
+| **Cold Startup** | **383.7 ms** (Welcome) · **390.9 ms** (532k-LOC Go repo) *(measured on `v0.1.4`)* | *Not measured on this host* |
+| **Memory / Official RAM Req.** | Host `footprint`: **76 MB** / **153 MB**; idle `ps RSS`: **190.1 MiB** / **139.5 MiB** *(measured on `v0.1.4`)* | Official requirement: **8 GB total RAM; 3 GB available for IDE**; 10 GB disk |
 | **Plugin Architecture** | `nativeext` v1 C-ABI + Ed25519-signed native plugins (Database, MybatisX, NativeVim) | Mature JVM plugin marketplace with thousands of plugins |
 | **License & Distribution** | **Apache-2.0 open source** across all 6 desktop targets | Unified distribution (free core + paid Ultimate commercial subscription) |
 
@@ -40,13 +40,13 @@ Measured on the published macOS `arm64` release bundle on **Apple M3 Pro**, **18
   IntelliJ IDEA `2026.3.2` installer metadata comes from the official JetBrains Releases API, and RAM/disk requirements come from the JetBrains Installation Guide. Cold startup and runtime RSS for IntelliJ IDEA were not measured on this host. IntelliJ IDEA is a trademark of JetBrains s.r.o.; NativeIDEA is an independent open-source project.
 </Callout>
 
-## Release Package Sizes (`v0.1.5`)
+## Release Package Sizes (`v0.1.6`)
 
 | Platform | Arch | Installer / Package | Archive |
 | --- | --- | --- | --- |
-| **macOS** | `arm64` | `.dmg` **52.3 MiB** | `.zip` **62.5 MiB** |
-| **macOS** | `x64` | `.dmg` **56.9 MiB** | `.zip` **66.5 MiB** |
-| **Windows** | `x64` | `-setup.exe` **70.2 MiB** | `.zip` **64.5 MiB** |
-| **Windows** | `arm64` | `-setup.exe` **64.3 MiB** | `.zip` **58.8 MiB** |
-| **Linux** | `x64` | `.AppImage` **66.0 MiB** · `.deb` **64.6 MiB** · `.pkg.tar.gz` **64.6 MiB** | `.tar.gz` **64.1 MiB** |
-| **Linux** | `arm64` | `.AppImage` **62.3 MiB** · `.deb` **60.9 MiB** · `.pkg.tar.gz` **60.9 MiB** | `.tar.gz` **60.1 MiB** |
+| **macOS** | `arm64` | `.dmg` **65.6 MiB** (`68.8 MB`) | `.zip` **63.8 MiB** (`66.9 MB`) |
+| **macOS** | `x64` | `.dmg` **69.5 MiB** (`72.9 MB`) | `.zip` **68.0 MiB** (`71.3 MB`) |
+| **Windows** | `x64` | `-setup.exe` **71.7 MiB** (`75.2 MB`) | `.zip` **65.9 MiB** (`69.1 MB`) |
+| **Windows** | `arm64` | `-setup.exe` **65.6 MiB** (`68.8 MB`) | `.zip` **60.1 MiB** (`63.0 MB`) |
+| **Linux** | `x64` | `.AppImage` **67.5 MiB** (`70.8 MB`) · `.deb` **66.0 MiB** (`69.3 MB`) · `.pkg.tar.gz` **66.0 MiB** (`69.3 MB`) | `.tar.gz` **65.6 MiB** (`68.7 MB`) |
+| **Linux** | `arm64` | `.AppImage` **63.6 MiB** (`66.7 MB`) · `.deb` **62.2 MiB** (`65.2 MB`) · `.pkg.tar.gz` **62.2 MiB** (`65.2 MB`) | `.tar.gz` **61.4 MiB** (`64.3 MB`) |
